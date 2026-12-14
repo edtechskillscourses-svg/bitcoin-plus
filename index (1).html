@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <title>Bitcoin Plus</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#101e31; --panel2:#14263d; --blue:#26a8ff; --green:#35e0a1; --muted:#91a5bd; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:#f4f8ff; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at 50% -10%,#173d65 0,#0b1b2e 38%,var(--bg) 75%); }
+    .wrap { width:min(100%,520px); margin:auto; padding:22px 16px 34px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin:8px 2px 22px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:850; letter-spacing:.4px; font-size:20px; }
+    .coin { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#1b9df2,#1557b7);box-shadow:0 8px 24px #087de755;font-size:23px; }
+    .tag { color:var(--green); background:#12352f; border:1px solid #226c5a; border-radius:99px; padding:7px 11px; font-size:11px; font-weight:800; letter-spacing:.6px; }
+    .hero { text-align:center; padding:23px 18px 20px; border:1px solid #23496a; border-radius:25px; background:linear-gradient(145deg,#122d49dd,#101d32ee); box-shadow:0 18px 55px #0005; }
+    .eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:1.6px; font-size:11px; font-weight:800; }
+    .balance { font-size:clamp(38px,12vw,56px); line-height:1.1; font-weight:900; margin:10px 0 5px; letter-spacing:-1.8px; }
+    .balance span { color:var(--green); }
+    .unit { color:var(--muted); font-size:13px; }
+    .mine-orb { width:128px;height:128px;margin:22px auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#5bd0ff,#1777d1 55%,#0b3978);box-shadow:0 0 0 10px #1a8bd51a,0 0 45px #168ce966; font-size:52px; }
+    button { border:0; cursor:pointer; color:#061525; font-weight:850; font-size:15px; border-radius:15px; padding:15px 18px; width:100%; background:linear-gradient(90deg,#3bc5ff,#36e2b0); box-shadow:0 8px 22px #13a9b533; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .subnote { margin-top:12px;color:var(--muted);font-size:11px;line-height:1.5; }
+    .stats { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0; }
+    .stat,.section { background:linear-gradient(145deg,#12243a,#0e1b2d); border:1px solid #1d3855; border-radius:18px; padding:16px; }
+    .stat .k { color:var(--muted);font-size:11px;font-weight:700; }
+    .stat .v { font-size:21px;font-weight:850;margin-top:7px; }
+    .section { margin-top:13px; }
+    .section h2 { margin:0 0 12px;font-size:16px; }
+    .row { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+    .row + .row { border-top:1px solid #20354b;margin-top:12px;padding-top:12px; }
+    .row p { margin:0; }
+    .row small { color:var(--muted);display:block;margin-top:4px;font-size:11px; }
+    .mini { width:auto;min-width:105px;padding:10px 13px;font-size:12px;border-radius:12px; }
+    .secondary { color:#dcecff;background:#1c3551;border:1px solid #315574;box-shadow:none; }
+    .refbox { display:flex;gap:8px;margin-top:12px; }
+    .refbox input { min-width:0;flex:1;background:#081625;border:1px solid #29435d;border-radius:12px;color:#dcecff;padding:12px;font-size:12px; }
+    footer { text-align:center;color:#6f849c;font-size:10px;line-height:1.6;margin:22px 10px 0; }
+    .toast { position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eaf8ff;color:#07111f;padding:11px 16px;border-radius:99px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="coin">₿</div><div>BITCOIN PLUS</div></div>
+      <div class="tag">● DEMO APP</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Your mining points</div>
+      <div class="balance" id="balance">0 <span>BP</span></div>
+      <div class="unit">Bitcoin Plus Points · Not real BTC</div>
+      <div class="mine-orb">⛏️</div>
+      <button id="mineBtn">START MINING</button>
+      <div class="subnote" id="mineStatus">Tap to start a 60-minute demo mining session.</div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="k">TOTAL EARNED</div><div class="v" id="earned">0 BP</div></div>
+      <div class="stat"><div class="k">REFERRAL BONUS</div><div class="v" id="refBonus">0 BP</div></div>
+    </div>
+
+    <section class="section">
+      <h2>🎁 Daily reward</h2>
+      <div class="row">
+        <div><p><b>Daily check-in</b></p><small>Claim once every 24 hours</small></div>
+        <button class="mini" id="dailyBtn">CLAIM +25</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>👥 Invite friends</h2>
+      <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.5">Share your invite link. Referral tracking and payouts need a secure backend before public launch.</p>
+      <div class="refbox">
+        <input id="refLink" readonly value="Your Telegram bot link will appear here" />
+        <button class="mini secondary" id="copyBtn">COPY</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>📺 Watch & earn</h2>
+      <div class="row">
+        <div><p><b>Ad reward</b></p><small>Ad network not connected yet</small></div>
+        <button class="mini secondary" id="adBtn">COMING SOON</button>
+      </div>
+    </section>
+
+    <footer>Bitcoin Plus is a points-based demo. No cryptocurrency is mined, transferred, or guaranteed. Ads, real referrals, anti-cheat protection and cloud balances require backend integrations.</footer>
+  </main>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07111f'); tg.setBackgroundColor('#07111f'); } catch(e) {} }
+
+  const $ = id => document.getElementById(id);
+  const load = () => { try { return JSON.parse(localStorage.getItem('bp_demo') || '{}'); } catch(e) { return {}; } };
+  let data = Object.assign({ balance:0, earned:0, refBonus:0, miningUntil:0, lastDaily:0 }, load());
+  const save = () => localStorage.setItem('bp_demo', JSON.stringify(data));
+  const fmt = n => Math.floor(n).toLocaleString('en-IN');
+  function toast(msg) { $('toast').textContent=msg; $('toast').classList.add('show'); setTimeout(()=>$('toast').classList.remove('show'),1900); }
+  function render() {
+    $('balance').innerHTML = `${fmt(data.balance)} <span>BP</span>`;
+    $('earned').textContent = `${fmt(data.earned)} BP`;
+    $('refBonus').textContent = `${fmt(data.refBonus)} BP`;
+    const active = data.miningUntil > Date.now();
+    $('mineBtn').disabled = active;
+    $('mineBtn').textContent = active ? 'MINING ACTIVE' : 'START MINING';
+    $('mineStatus').textContent = active ? `Session ends in ${Math.ceil((data.miningUntil-Date.now())/60000)} min. Demo reward: +60 BP.` : 'Tap to start a 60-minute demo mining session.';
+    const canClaim = !data.lastDaily || Date.now()-data.lastDaily >= 86400000;
+    $('dailyBtn').disabled = !canClaim;
+    $('dailyBtn').textContent = canClaim ? 'CLAIM +25' : 'CLAIMED TODAY';
+    save();
+  }
+  $('mineBtn').addEventListener('click', () => {
+    if (data.miningUntil > Date.now()) return;
+    data.miningUntil = Date.now()+3600000;
+    data.balance += 60; data.earned += 60;
+    render(); toast('Demo mining started: +60 BP');
+  });
+  $('dailyBtn').addEventListener('click', () => {
+    if (data.lastDaily && Date.now()-data.lastDaily < 86400000) return;
+    data.lastDaily=Date.now(); data.balance+=25; data.earned+=25;
+    render(); toast('Daily demo reward: +25 BP');
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    const val=$('refLink').value;
+    try { await navigator.clipboard.writeText(val); toast('Copied'); }
+    catch(e) { $('refLink').select(); document.execCommand('copy'); toast('Copied'); }
+  });
+  $('adBtn').addEventListener('click', () => toast('Ad network integration comes later'));
+  const botName = tg?.initDataUnsafe?.bot?.username;
+  const startParam = tg?.initDataUnsafe?.start_param || '';
+  const userId = tg?.initDataUnsafe?.user?.id;
+  if (botName && userId) $('refLink').value = `https://t.me/${botName}?start=${userId}`;
+  else $('refLink').value = 'https://t.me/YOUR_BOT_USERNAME?start=YOUR_ID';
+  if (startParam) console.info('Referral start parameter:', startParam);
+  render();
+  setInterval(render, 30000);
+})();
+</script>
+</body>
+</html>
