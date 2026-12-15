@@ -30,7 +30,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <header><div class="brand"><div class="coin">₿</div>BITCOIN PLUS</div><div class="tag">● BITCOIN PLUS</div></header>
 <div class="adbar"><span class="adlabel">AD SPACE</span><b>Advertisement area</b><small>Ad provider can be connected after Telegram integration</small></div>
 <nav>
-<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button><button class="navbtn" data-page="kyc">KYC</button>
+<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
 </nav>
 
 <section class="page active" id="page-home">
@@ -40,9 +40,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 <section class="page" id="page-profile">
-<div class="card"><h2>👤 Profile & Signup Details</h2><div class="avatar" id="avatar">₿</div><div class="center"><b id="profileTitle">Bitcoin Plus Member</b><div class="muted" id="profileHandle">Telegram profile not connected</div></div>
-<label class="field"><span>Full name</span><input id="fullName" placeholder="Enter your full name"></label><label class="field"><span>Email (optional)</span><input id="email" type="email" placeholder="Enter email"></label><label class="field"><span>Country</span><input id="country" placeholder="Enter country"></label>
-<div class="detail"><span>Telegram user ID</span><b id="telegramId">Open in Telegram</b></div><div class="detail"><span>Account created</span><b id="createdAt">Today</b></div><button class="primary" id="saveProfile">SAVE PROFILE</button><div class="status" id="profileStatus">Your profile details are saved in this browser on this device.</div></div>
+<div class="card"><h2>👤 Profile</h2><div class="avatar">₿</div><div class="center"><b>Bitcoin Plus Member</b><p class="muted">Personal profile details are not being requested at this stage.</p></div><div class="result">Privacy first — no name, email, country or identity documents are collected here.</div></div>
 </section>
 
 <section class="page" id="page-referrals">
@@ -61,11 +59,8 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <div class="card"><h2>👛 Wallet</h2><div class="center muted">AVAILABLE BP BALANCE</div><div class="balance center" id="walletBalance">0 <span>BP</span></div><div class="detail"><span>Asset</span><b>Bitcoin Plus Points</b></div><div class="detail"><span>Wallet status</span><b>Internal points wallet</b></div><div class="detail"><span>Withdrawals</span><b>Not enabled yet</b></div><h3 style="margin-top:18px">Recent activity</h3><div id="transactions" class="muted">No transactions yet.</div></div>
 </section>
 
-<section class="page" id="page-kyc">
-<div class="card"><h2>🛡️ KYC Verification</h2><div class="result" id="kycStatus">Status: Not submitted</div><p class="muted">Fill in your details to save a local KYC request. This does not verify identity or transmit documents. A secure KYC provider and backend must be connected for real verification.</p>
-<label class="field"><span>Legal full name</span><input id="kycName" placeholder="As shown on your ID"></label><label class="field"><span>Country</span><input id="kycCountry" placeholder="Country of residence"></label><label class="field"><span>Document type</span><select id="kycDoc"><option value="">Select document</option><option>Passport</option><option>National ID</option><option>Driving Licence</option><option>Other</option></select></label><button class="primary" id="submitKyc">SAVE KYC DETAILS</button><div class="status" id="kycHelp">No document upload is enabled in this frontend.</div></div>
-</section>
-<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Real user authentication, secure referrals, advertising, KYC verification and withdrawals require server-side integrations.</footer>
+
+<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Real user authentication, secure referrals, advertising and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
 </main>
 
 <div class="modal" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot">Advertisement placement<br><small class="muted">Provider integration pending</small></div><p class="muted center">This is an ad placeholder, not a live paid advertisement.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
@@ -79,9 +74,10 @@ const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
-let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),profile:{},transactions:[],kyc:{}},load());
+let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
 if(!Array.isArray(data.transactions))data.transactions=[];
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+delete data.kyc;delete data.profile;
 function fmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function toast(el,msg){el.textContent=msg}
 function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()});data.transactions=data.transactions.slice(0,20)}
@@ -99,9 +95,6 @@ document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>s
 $('mineBtn').addEventListener('click',()=>{if(data.miningStartedAt)return;data.miningStartedAt=Date.now();data.miningCredited=0;save();render()});
 $('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-function fillProfile(){let p=data.profile||{};$('fullName').value=p.name||(user?[user.first_name,user.last_name].filter(Boolean).join(' '):'');$('email').value=p.email||'';$('country').value=p.country||'';$('profileTitle').textContent=$('fullName').value||'Bitcoin Plus Member';$('profileHandle').textContent=user?(user.username?'@'+user.username:'Telegram user'):'Telegram profile not connected';$('telegramId').textContent=user?String(user.id):'Open inside Telegram';$('avatar').textContent=(user&&user.first_name?user.first_name[0]:$('profileTitle').textContent[0]||'₿').toUpperCase();$('createdAt').textContent=new Date(data.createdAt).toLocaleDateString()}
-fillProfile();
-$('saveProfile').addEventListener('click',()=>{data.profile={name:$('fullName').value.trim(),email:$('email').value.trim(),country:$('country').value.trim()};save();$('profileTitle').textContent=data.profile.name||'Bitcoin Plus Member';toast($('profileStatus'),'Profile saved on this device.')});
 const bot=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.bot&&tg.initDataUnsafe.bot.username;
 const uid=user&&user.id;$('refLink').value=bot&&uid?'https://t.me/'+bot+'?start='+uid:'Open this app in Telegram to create your personal invite link';
 $('shareInvite').addEventListener('click',async()=>{let link=$('refLink').value;if(navigator.share){try{await navigator.share({title:'Join Bitcoin Plus',url:link})}catch(e){}}else{try{await navigator.clipboard.writeText(link);alert('Invite link copied')}catch(e){$('refLink').select();document.execCommand('copy');alert('Invite link copied')}}});
@@ -112,8 +105,6 @@ $('cancelAd').addEventListener('click',()=>{$('adModal').classList.remove('show'
 $('continueAd').addEventListener('click',()=>{$('adModal').classList.remove('show');currentGame=pendingGame;pendingGame=null;if(currentGame==='spin')spinNeedsAd=false;$('gamePanel').classList.remove('hidden');$('gameTitle').textContent=currentGame==='spin'?'Lucky Spin':currentGame==='box'?'Lucky Box':'Tap Challenge';$('wheel').textContent=currentGame==='spin'?'🎡':currentGame==='box'?'🎁':'⚡';$('playGame').disabled=false;$('playGame').textContent=currentGame==='spin'?'SPIN NOW':currentGame==='box'?'OPEN BOX':'START TAP CHALLENGE';$('gameResult').textContent='Good luck!';$('gamePanel').scrollIntoView({behavior:'smooth',block:'center'})});
 $('closeGame').addEventListener('click',()=>{$('gamePanel').classList.add('hidden');currentGame=null});
 $('playGame').addEventListener('click',()=>{if(!currentGame)return;if(currentGame==='spin'){if(spinNeedsAd){openAd('spin');return}let r=Math.random(),prize=0,msg='Better luck next time!';if(r<.12){prize=1;msg='Congratulations! You won +1 BP'}else if(r<.42){prize=.2;msg='You won +0.2 BP'}else if(r<.72){prize=.1;msg='You won +0.1 BP'}$('wheel').textContent=prize?'+'+fmt(prize):'🍀';$('gameResult').textContent=msg;if(prize)credit(prize,'Lucky Spin');spinNeedsAd=true;$('playGame').textContent='WATCH AD TO SPIN AGAIN'}else if(currentGame==='box'){let prizes=[0,.1,.2,.5],prize=prizes[Math.floor(Math.random()*prizes.length)];$('wheel').textContent='🎉';$('gameResult').textContent=prize?'Lucky Box: +'+fmt(prize)+' BP':'Empty box. Try again!';if(prize)credit(prize,'Lucky Box')}else{let taps=0;$('playGame').disabled=true;$('gameResult').textContent='Tap the button 10 times!';$('playGame').textContent='TAP '+taps+'/10';const handler=()=>{taps++;$('playGame').textContent='TAP '+taps+'/10';if(taps>=10){$('playGame').removeEventListener('click',handler);$('playGame').disabled=false;$('playGame').textContent='PLAY AGAIN';$('gameResult').textContent='Challenge complete! +0.1 BP';credit(.1,'Tap Challenge')}};$('playGame').addEventListener('click',handler,{once:false})}});
-$('submitKyc').addEventListener('click',()=>{let name=$('kycName').value.trim(),country=$('kycCountry').value.trim(),doc=$('kycDoc').value;if(!name||!country||!doc){toast($('kycHelp'),'Please complete all fields first.');return}data.kyc={name,country,doc,status:'Details saved - pending provider integration',submittedAt:Date.now()};save();$('kycStatus').textContent='Status: Details saved · Verification pending';toast($('kycHelp'),'Your details are saved locally. They have not been sent for identity verification.')});
-if(data.kyc&&data.kyc.status){$('kycName').value=data.kyc.name||'';$('kycCountry').value=data.kyc.country||'';$('kycDoc').value=data.kyc.doc||'';$('kycStatus').textContent='Status: Details saved · Verification pending'}
 render();setInterval(render,1000);
 })();
 </script>
