@@ -44,111 +44,206 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 <section class="page" id="page-profile">
-<div class="card"><h2>👤 Profile</h2><div class="avatar">₿</div><div class="center"><b>Bitcoin Plus Member</b><p class="muted">Personal profile details are not being requested at this stage.</p></div><div class="result">Privacy first — no name, email, country or identity documents are collected here.</div></div>
-</section>
+<div class="card"><h2>👤 My Profile</h2><div class="avatar" id="profileAvatar">₿</div>
+<label class="field"><span>Name</span><input id="profileName" maxlength="60" placeholder="Enter your name"></label>
+<label class="field"><span>Email address</span><input id="profileEmail" type="email" maxlength="120" placeholder="Enter your email"></label>
+<div class="detail"><span>Your personal referral code</span><b id="myReferralCode">Loading...</b></div>
+<button class="secondary" id="copyReferralCode" style="width:100%;margin-top:10px">COPY MY CODE</button>
+<label class="field"><span>Enter a friend's referral code (one time only)</span><input id="enterReferralCode" maxlength="24" placeholder="Enter referral code"></label>
+<button class="primary" id="applyReferral">APPLY REFERRAL CODE</button>
+<p class="muted" id="profileStatus">Save your profile details. Email is collected only because you asked for it; this demo stores it on this device.</p>
+<button class="secondary" id="saveProfile" style="width:100%">SAVE PROFILE</button>
+</div></section>
 
 <section class="page" id="page-referrals">
-<div class="card"><h2>👥 Referral Dashboard</h2><div class="stats"><div class="stat"><small>REFERRALS RECORDED HERE</small><strong id="refCount">0</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refReward">0 BP</strong></div></div><p class="muted">Share your personal Telegram invite link. Referral attribution and reward crediting need server verification; this page shows your invite link and locally recorded demo stats.</p><label class="field"><span>Your invite link</span><input class="copyinput" id="refLink" readonly></label><button class="primary" id="shareInvite">SHARE INVITE LINK</button><div class="detail"><span>Referral tracking</span><b>Server connection required</b></div></div>
-</section>
+<div class="card"><h2>👥 Refer & Earn</h2>
+<div class="stats"><div class="stat"><small>SUCCESSFUL REFERRALS</small><strong id="refCount">0</strong></div><div class="stat"><small>YOUR REFERRAL BONUS</small><strong id="refReward">0 BP</strong></div></div>
+<p class="muted">Share your personal code with a friend. When a valid new user applies it, the intended reward is 5 BP for the friend and 5 BP for you.</p>
+<div class="detail"><span>Your referral code</span><b id="refCodeDisplay">—</b></div>
+<label class="field"><span>Your invite link</span><input class="copyinput" id="refLink" readonly></label>
+<button class="primary" id="shareInvite">SHARE INVITE LINK</button>
+<p class="muted" id="referralNotice">Referral bonuses need a secure server to verify new users and credit both accounts. This browser-only version cannot safely pay the referrer.</p>
+</div></section>
 
 <section class="page" id="page-games">
-<div class="card"><h2>🎮 Mini Games</h2><p class="muted">Choose a game. A demo ad screen appears before each game. Real ads require an approved ad provider.</p>
-<div class="game"><div class="gameicon">🎡</div><div class="gameinfo"><b>Lucky Spin</b><small>Possible prizes: 1 BP, 0.2 BP, 0.1 BP or Better Luck</small></div><button class="secondary smallbtn" data-game="spin">PLAY</button></div>
-<div class="game"><div class="gameicon">🎁</div><div class="gameinfo"><b>Lucky Box</b><small>Open a box for a random BP prize</small></div><button class="secondary smallbtn" data-game="box">PLAY</button></div>
-<div class="game"><div class="gameicon">⚡</div><div class="gameinfo"><b>Tap Challenge</b><small>Tap quickly and earn a small demo reward</small></div><button class="secondary smallbtn" data-game="tap">PLAY</button></div>
-<div id="gamePanel" class="hidden"><hr style="border-color:#294966;margin:18px 0"><h3 class="center" id="gameTitle">Lucky Spin</h3><div class="wheel" id="wheel">🎡</div><div class="result" id="gameResult">Watch the demo ad, then play.</div><button class="primary" id="playGame">SPIN NOW</button><button class="secondary" id="closeGame" style="width:100%;margin-top:9px">CLOSE GAME</button></div></div>
-</section>
+<div class="card"><h2>🎮 Mini Games</h2><p class="muted">Each spin requires a confirmed Monetag rewarded ad. One confirmed ad = one spin chance.</p>
+<div class="game"><div class="gameicon">🎡</div><div class="gameinfo"><b>Lucky Spin</b><small>Prizes: 0.5 BP · 0.1 BP · 0.05 BP · Better luck next time</small></div></div>
+<div class="wheel" id="wheel">🎡</div>
+<div class="result" id="gameResult">Watch an ad to unlock one spin.</div>
+<button class="primary" id="playGame">WATCH AD & SPIN</button>
+<div class="status" id="spinStatus">Every successful valued ad unlocks one spin.</div>
+</div></section>
 
 <section class="page" id="page-wallet">
-<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">START MINING</button><div class="status" id="mineStatus">Start mining once. Earn +1 BP automatically every 3 hours.</div></div>
+<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">WATCH AD & START 3-HOUR MINING</button><div class="status" id="mineStatus">Watch a confirmed ad to start a 3-hour mining session. Claim +1 BP after the timer ends.</div></div>
 <div class="stats"><div class="stat"><small>TOTAL EARNED</small><strong id="earned">0 BP</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refBonus">0 BP</strong></div></div>
-<div class="card"><div class="row"><div><p>🎁 Daily check-in</p><small>Claim once every 24 hours</small></div><button class="secondary" id="dailyBtn">CLAIM +0.1</button></div><div class="status" id="dailyStatus">Daily reward available when claim button is active.</div></div>
-
 <div class="card"><h2>👛 Wallet</h2><div class="center muted">AVAILABLE BP BALANCE</div><div class="balance center" id="walletBalance">0 <span>BP</span></div><div class="detail"><span>Asset</span><b>Bitcoin Plus Points</b></div><div class="detail"><span>Wallet status</span><b>Internal points wallet</b></div><div class="detail"><span>Withdrawals</span><b>Not enabled yet</b></div><h3 style="margin-top:18px">Recent activity</h3><div id="transactions" class="muted">No transactions yet.</div></div>
 </section>
 
 
-<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Real user authentication, secure referrals, advertising and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
+<footer>Bitcoin Plus points are app points. This prototype stores profile and balance data on this device only. Production accounts, secure referral payouts and reward accounting require a backend. Monetag ad confirmation is checked in the client for this prototype; production rewards should be granted by verified server postbacks.</footer>
 </main>
 
-<div class="modal" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot">Advertisement placement<br><small class="muted">Provider integration pending</small></div><p class="muted center">This is an ad placeholder, not a live paid advertisement.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
-
 <script>
+
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1';
+const HOUR=3600000, THREE_HOURS=3*HOUR, KEY='bp_app_v2';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
-  async function showMonetagAd(placement){
-    if(typeof window.show_12498730 !== 'function'){
-      throw new Error('Monetag ad SDK is not ready. Please reopen the Mini App and try again.');
-    }
-    return await window.show_12498730({requestVar: placement});
-  }
-
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
-const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
-let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
-if(!Array.isArray(data.transactions))data.transactions=[];
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-delete data.kyc;delete data.profile;
-function fmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
-function toast(el,msg){el.textContent=msg}
-function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()});data.transactions=data.transactions.slice(0,20)}
-function credit(amount,label){data.balance=Number((data.balance+amount).toFixed(2));data.earned=Number((data.earned+amount).toFixed(2));log(label,amount);save();render()}
-function updateMining(){if(!data.miningStartedAt)return;const done=Math.floor((Date.now()-data.miningStartedAt)/THREE_HOURS);const due=Math.max(0,done-data.miningCredited);if(due){data.balance+=due;data.earned+=due;data.miningCredited+=due;log('Mining reward',due);save()}}
-function render(){updateMining();$('balance').innerHTML=fmt(data.balance)+' <span>BP</span>';$('earned').textContent=fmt(data.earned)+' BP';$('refBonus').textContent=fmt(data.refBonus)+' BP';$('refReward').textContent=fmt(data.refBonus)+' BP';$('walletBalance').innerHTML=fmt(data.balance)+' <span>BP</span>';
-const active=!!data.miningStartedAt;$('mineBtn').disabled=active;$('mineBtn').textContent=active?'MINING ACTIVE':'START MINING';
-if(active){let rem=THREE_HOURS-((Date.now()-data.miningStartedAt)%THREE_HOURS);let h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);$('mineStatus').textContent='Mining active · Next +1 BP in '+h+'h '+m+'m '+s+'s.'}else $('mineStatus').textContent='Start mining once. Earn +1 BP automatically every 3 hours.';
-let can=!data.lastDaily||Date.now()-data.lastDaily>=DAY;$('dailyBtn').disabled=!can;$('dailyBtn').textContent=can?'CLAIM +0.1':'CLAIMED';$('dailyStatus').textContent=can?'Your +0.1 BP daily reward is ready.':'Next daily reward in '+Math.ceil((DAY-(Date.now()-data.lastDaily))/3600000)+' hour(s).';
-$('refCount').textContent=String(data.referrals||0);renderTransactions();save()}
-function renderTransactions(){let box=$('transactions');if(!data.transactions.length){box.textContent='No transactions yet.';return}box.innerHTML=data.transactions.map(t=>'<div class="detail"><span>'+escapeHtml(t.label)+' · '+new Date(t.at).toLocaleString()+'</span><b>+'+fmt(t.amount)+' BP</b></div>').join('')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showPage(name){const target=$('page-'+name);if(!target)return;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));target.classList.add('active');if(name==='wallet')render();window.scrollTo(0,0)}
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',async()=>{
-    const page=b.dataset.page;
-    if(page==='wallet' && !$('page-wallet').classList.contains('active')){
-      b.disabled=true;
-      try{
-        await showMonetagAd('wallet_open');
-        showPage('wallet');
-      }catch(err){
-        alert('Wallet ad could not be loaded. Please try again in a moment. '+(err&&err.message?err.message:''));
-      }finally{b.disabled=false}
-      return;
-    }
-    showPage(page);
-  }));
-  $('openWalletBtn')?.addEventListener('click',()=>document.querySelector('[data-page="wallet"]').click());
-$('mineBtn').addEventListener('click',async()=>{
-    if(data.miningStartedAt)return;
-    const btn=$('mineBtn');btn.disabled=true;btn.textContent='LOADING AD...';
-    try{
-      const result=await showMonetagAd('start_mining');
-      if(result?.reward_event_type!=='valued'){
-        toast($('mineStatus'),'Monetag did not confirm a valued ad view. Mining has not started.');
-        return;
-      }
-      data.miningStartedAt=Date.now();data.miningCredited=0;save();render();
-    }catch(err){
-      toast($('mineStatus'),'Ad could not be shown. Mining has not started. Please try again.');
-    }finally{render()}
-  });
-$('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const bot=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.bot&&tg.initDataUnsafe.bot.username;
-const uid=user&&user.id;$('refLink').value=bot&&uid?'https://t.me/'+bot+'?start='+uid:'Open this app in Telegram to create your personal invite link';
-$('shareInvite').addEventListener('click',async()=>{let link=$('refLink').value;if(navigator.share){try{await navigator.share({title:'Join Bitcoin Plus',url:link})}catch(e){}}else{try{await navigator.clipboard.writeText(link);alert('Invite link copied')}catch(e){$('refLink').select();document.execCommand('copy');alert('Invite link copied')}}});
-let pendingGame=null,currentGame=null,spinNeedsAd=false;
-function openAd(game){pendingGame=game;$('adHeading').textContent='Advertisement before '+game;$('continueAd').textContent='CONTINUE TO '+game.toUpperCase();$('adModal').classList.add('show')}
-document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openAd(b.dataset.game)));
-$('cancelAd').addEventListener('click',()=>{$('adModal').classList.remove('show');pendingGame=null});
-$('continueAd').addEventListener('click',()=>{$('adModal').classList.remove('show');currentGame=pendingGame;pendingGame=null;if(currentGame==='spin')spinNeedsAd=false;$('gamePanel').classList.remove('hidden');$('gameTitle').textContent=currentGame==='spin'?'Lucky Spin':currentGame==='box'?'Lucky Box':'Tap Challenge';$('wheel').textContent=currentGame==='spin'?'🎡':currentGame==='box'?'🎁':'⚡';$('playGame').disabled=false;$('playGame').textContent=currentGame==='spin'?'SPIN NOW':currentGame==='box'?'OPEN BOX':'START TAP CHALLENGE';$('gameResult').textContent='Good luck!';$('gamePanel').scrollIntoView({behavior:'smooth',block:'center'})});
-$('closeGame').addEventListener('click',()=>{$('gamePanel').classList.add('hidden');currentGame=null});
-$('playGame').addEventListener('click',()=>{if(!currentGame)return;if(currentGame==='spin'){if(spinNeedsAd){openAd('spin');return}let r=Math.random(),prize=0,msg='Better luck next time!';if(r<.12){prize=1;msg='Congratulations! You won +1 BP'}else if(r<.42){prize=.2;msg='You won +0.2 BP'}else if(r<.72){prize=.1;msg='You won +0.1 BP'}$('wheel').textContent=prize?'+'+fmt(prize):'🍀';$('gameResult').textContent=msg;if(prize)credit(prize,'Lucky Spin');spinNeedsAd=true;$('playGame').textContent='WATCH AD TO SPIN AGAIN'}else if(currentGame==='box'){let prizes=[0,.1,.2,.5],prize=prizes[Math.floor(Math.random()*prizes.length)];$('wheel').textContent='🎉';$('gameResult').textContent=prize?'Lucky Box: +'+fmt(prize)+' BP':'Empty box. Try again!';if(prize)credit(prize,'Lucky Box')}else{let taps=0;$('playGame').disabled=true;$('gameResult').textContent='Tap the button 10 times!';$('playGame').textContent='TAP '+taps+'/10';const handler=()=>{taps++;$('playGame').textContent='TAP '+taps+'/10';if(taps>=10){$('playGame').removeEventListener('click',handler);$('playGame').disabled=false;$('playGame').textContent='PLAY AGAIN';$('gameResult').textContent='Challenge complete! +0.1 BP';credit(.1,'Tap Challenge')}};$('playGame').addEventListener('click',handler,{once:false})}});
-render();setInterval(render,1000);
+const telegramId=user&&user.id;
+function randomCode(){
+  const seed=telegramId?String(telegramId).slice(-7):Math.random().toString(36).slice(2,9).toUpperCase();
+  return ('BP'+seed).toUpperCase();
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+const data=Object.assign({
+ balance:0,earned:0,refBonus:0,referrals:0,lastMiningClaim:0,miningStartedAt:0,
+ name:user?([user.first_name,user.last_name].filter(Boolean).join(' ')): '',
+ email:'',refCode:randomCode(),referralApplied:false,transactions:[]
+},load());
+if(!Array.isArray(data.transactions))data.transactions=[];
+if(!data.refCode)data.refCode=randomCode();
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function fmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()});data.transactions=data.transactions.slice(0,30)}
+function credit(amount,label){data.balance=Number((data.balance+amount).toFixed(2));data.earned=Number((data.earned+amount).toFixed(2));log(label,amount);save();render()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(el,msg){if(el)el.textContent=msg}
+function adFunction(){return window.show_12498730}
+async function showRewardedAd(placement){
+  const show=adFunction();
+  if(typeof show!=='function')throw new Error('Monetag SDK is not ready. Open this app inside Telegram and try again.');
+  const eventId=(telegramId||'guest')+'_'+placement+'_'+Date.now();
+  const result=await show({ymid:eventId,requestVar:placement});
+  if(result?.reward_event_type!=='valued')throw new Error('Monetag did not confirm a valued ad view. No reward or action was granted.');
+  return result;
+}
+function updateMining(){
+  if(!data.miningStartedAt)return;
+  const elapsed=Date.now()-data.miningStartedAt;
+  if(elapsed>=THREE_HOURS){
+    data.miningReady=true;
+    data.miningStartedAt=0;
+    save();
+  }
+}
+function render(){
+  updateMining();
+  $('balance').innerHTML=fmt(data.balance)+' <span>BP</span>';
+  $('earned').textContent=fmt(data.earned)+' BP';
+  $('refBonus').textContent=fmt(data.refBonus)+' BP';
+  $('walletBalance').innerHTML=fmt(data.balance)+' <span>BP</span>';
+  const running=!!data.miningStartedAt;
+  const ready=!!data.miningReady;
+  $('mineBtn').disabled=running;
+  $('mineBtn').textContent=running?'MINING IN PROGRESS':ready?'WATCH AD & CLAIM +1 BP':'WATCH AD & START 3-HOUR MINING';
+  if(running){
+    const rem=Math.max(0,THREE_HOURS-(Date.now()-data.miningStartedAt));
+    const h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);
+    $('mineStatus').textContent='Mining active · Claim +1 BP after '+h+'h '+m+'m '+s+'s.';
+  }else if(ready){
+    $('mineStatus').textContent='3-hour mining session complete. Watch an ad to claim +1 BP and start the next session.';
+  }else{
+    $('mineStatus').textContent='Watch a confirmed ad to start a 3-hour mining session.';
+  }
+  $('refCount').textContent=String(data.referrals||0);
+  $('refReward').textContent=fmt(data.refBonus)+' BP';
+  $('refCodeDisplay').textContent=data.refCode;
+  $('myReferralCode').textContent=data.refCode;
+  if(document.activeElement!==$('profileName'))$('profileName').value=data.name||'';
+  if(document.activeElement!==$('profileEmail'))$('profileEmail').value=data.email||'';
+  $('refLink').value=bot?'https://t.me/'+bot+'?start='+encodeURIComponent(data.refCode):'Open this Mini App through its Telegram bot to create an invite link.';
+  renderTransactions();save();
+}
+function renderTransactions(){
+  const box=$('transactions');
+  if(!box)return;
+  if(!data.transactions.length){box.textContent='No transactions yet.';return}
+  box.innerHTML=data.transactions.map(t=>'<div class="detail"><span>'+escapeHtml(t.label)+' · '+new Date(t.at).toLocaleString()+'</span><b>+'+fmt(t.amount)+' BP</b></div>').join('');
+}
+function showPage(name){
+  const target=$('page-'+name);if(!target)return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  target.classList.add('active');if(name==='wallet')render();if(name==='profile')render();window.scrollTo(0,0);
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',async()=>{
+  const page=b.dataset.page;
+  if(page==='wallet'&&!$('page-wallet').classList.contains('active')){
+    b.disabled=true;
+    try{await showRewardedAd('wallet_open');showPage('wallet')}
+    catch(err){alert(err.message||'Wallet ad unavailable. Please try again.')}
+    finally{b.disabled=false}
+    return;
+  }
+  showPage(page);
+}));
+$('openWalletBtn')?.addEventListener('click',()=>document.querySelector('[data-page="wallet"]').click());
+
+$('mineBtn').addEventListener('click',async()=>{
+  const btn=$('mineBtn');if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='LOADING REWARDED AD...';
+  try{
+    await showRewardedAd(data.miningReady?'mining_claim':'mining_start');
+    if(data.miningReady){credit(1,'3-hour mining claim');data.miningReady=false;data.miningStartedAt=Date.now()}
+    else{data.miningStartedAt=Date.now();data.miningReady=false;save()}
+    toast($('mineStatus'),'Ad confirmed. Your 3-hour mining session is active.');
+  }catch(err){toast($('mineStatus'),err.message||'Ad unavailable. Mining did not start.')}
+  finally{render()}
+});
+
+$('saveProfile').addEventListener('click',()=>{
+  const name=$('profileName').value.trim(),email=$('profileEmail').value.trim();
+  if(!name){toast($('profileStatus'),'Please enter your name.');return}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast($('profileStatus'),'Please enter a valid email address.');return}
+  data.name=name;data.email=email;save();$('profileAvatar').textContent=(name[0]||'₿').toUpperCase();
+  toast($('profileStatus'),'Profile saved on this device.');
+});
+$('copyReferralCode').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(data.refCode);toast($('profileStatus'),'Your referral code was copied.')}
+  catch(e){toast($('profileStatus'),'Your referral code is '+data.refCode)}
+});
+$('applyReferral').addEventListener('click',()=>{
+  const code=$('enterReferralCode').value.trim().toUpperCase();
+  if(data.referralApplied){toast($('profileStatus'),'A referral code has already been submitted for this profile.');return}
+  if(!code){toast($('profileStatus'),'Enter a referral code first.');return}
+  if(code===data.refCode){toast($('profileStatus'),'You cannot use your own referral code.');return}
+  data.referralApplied=true;data.pendingReferralCode=code;save();
+  toast($('profileStatus'),'Referral code saved as pending. No BP has been credited yet. A secure backend must validate the new user and then credit 5 BP to both accounts.');
+});
+
+$('shareInvite').addEventListener('click',async()=>{
+  const link=$('refLink').value;
+  if(!link.startsWith('https://t.me/')){toast($('referralNotice'),'Open the Mini App through its Telegram bot first to create a shareable invite link.');return}
+  if(navigator.share){try{await navigator.share({title:'Join Bitcoin Plus',url:link})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(link);toast($('referralNotice'),'Invite link copied.')}catch(e){$('refLink').select();document.execCommand('copy');toast($('referralNotice'),'Invite link copied.')}}
+});
+
+$('playGame').addEventListener('click',async()=>{
+  const btn=$('playGame');btn.disabled=true;btn.textContent='LOADING AD...';
+  try{
+    await showRewardedAd('lucky_spin');
+    const r=Math.random();let prize=0,msg='Better luck next time!';
+    if(r<0.08){prize=.5;msg='Congratulations! You won +0.5 BP'}
+    else if(r<0.38){prize=.1;msg='You won +0.1 BP'}
+    else if(r<0.68){prize=.05;msg='You won +0.05 BP'}
+    $('wheel').textContent=prize?'+'+fmt(prize):'🍀';
+    $('gameResult').textContent=msg;
+    if(prize)credit(prize,'Lucky Spin');
+    toast($('spinStatus'),'One ad confirmed = one spin. Watch another ad for your next spin.');
+  }catch(err){$('gameResult').textContent=err.message||'Ad unavailable. No spin was used.'}
+  finally{btn.disabled=false;btn.textContent='WATCH AD & SPIN AGAIN'}
+});
+
+render();
+$('profileAvatar').textContent=(data.name&&data.name[0]||'₿').toUpperCase();
+setInterval(render,1000);
 })();
+
 </script>
 </body>
 </html>
