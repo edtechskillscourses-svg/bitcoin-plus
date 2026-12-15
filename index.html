@@ -45,8 +45,8 @@
     .ad-banner{margin:0 0 12px;padding:9px 12px;border:1px dashed #42617d;border-radius:12px;background:#0d2034;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:48px}
     .ad-banner b{font-size:12px}.ad-banner small{font-size:10px;color:var(--muted)}
     .ad-label{font-size:9px;letter-spacing:1px;color:#ffd477;border:1px solid #80652f;border-radius:5px;padding:3px 5px;font-weight:800}
-    .nav{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px;margin-bottom:4px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
-    .nav-btn{width:auto;flex:0 0 auto;padding:9px 12px;border-radius:20px;background:#132a42;color:#b9cbe0;font-size:11px;box-shadow:none;border:1px solid #284661}
+    .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:3px 0 12px;margin-bottom:4px}
+    .nav-btn{width:100%;min-width:0;padding:11px 6px;border-radius:20px;background:#132a42;color:#b9cbe0;font-size:11px;box-shadow:none;border:1px solid #284661}
     .nav-btn.active{background:linear-gradient(90deg,#238ecb,#159b83);color:#061525;border-color:transparent}
     .page{display:none}.page.active{display:block}
     .muted{color:var(--muted);font-size:12px;line-height:1.6}.center{text-align:center}
@@ -67,7 +67,7 @@
     .modal.hidden,.hidden{display:none!important}.modal-card{width:min(100%,380px);padding:20px;border-radius:20px;background:#12243a;border:1px solid #315574;box-shadow:0 20px 60px #0009}
     .modal-card h3{text-align:center;margin:12px 0}.ad-placeholder{margin:14px 0;padding:34px 12px;border:1px dashed #67819a;border-radius:12px;text-align:center;color:#dcecff;font-size:13px;line-height:1.8}
     .ad-placeholder small{color:var(--muted)}.close-modal{margin-top:9px;width:100%}
-    @media(min-width:520px){.nav{flex-wrap:wrap}.nav-btn{flex:1}}
+    @media(min-width:520px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
   </style>
 </head>
@@ -76,7 +76,7 @@
   <main class="wrap">
     <header>
       <div class="brand"><div class="coin">₿</div><div>BITCOIN PLUS</div></div>
-      <div class="tag">● DEMO APP</div>
+      <div class="tag">● BITCOIN PLUS</div>
     </header>
 
     <div class="ad-banner">
@@ -86,12 +86,12 @@
     </div>
 
     <nav class="nav" aria-label="Main navigation">
-      <button class="nav-btn active" data-page="home">Home</button>
-      <button class="nav-btn" data-page="profile">Profile</button>
-      <button class="nav-btn" data-page="referrals">Referrals</button>
-      <button class="nav-btn" data-page="games">Mini Games</button>
-      <button class="nav-btn" data-page="wallet">Wallet</button>
-      <button class="nav-btn" data-page="kyc">KYC</button>
+      <button type="button" class="nav-btn active" data-page="home">Home</button>
+      <button type="button" class="nav-btn" data-page="profile">Profile</button>
+      <button type="button" class="nav-btn" data-page="referrals">Referrals</button>
+      <button type="button" class="nav-btn" data-page="games">Mini Games</button>
+      <button type="button" class="nav-btn" data-page="wallet">Wallet</button>
+      <button type="button" class="nav-btn" data-page="kyc">KYC</button>
     </nav>
 
     <section class="page active" id="page-home">
@@ -276,12 +276,17 @@
   }
 
   function showPage(name) {
+    const target = $('page-' + name);
+    if (!target) return;
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
-    $('page-' + name).classList.add('active');
+    target.classList.add('active');
     if (name === 'wallet') openAdGate('wallet');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+  document.querySelectorAll('.nav-btn[data-page]').forEach(b => {
+    b.addEventListener('click', event => { event.preventDefault(); showPage(b.dataset.page); });
+  });
 
   $('mineBtn').addEventListener('click', () => {
     if (data.miningStartedAt) return;
@@ -313,8 +318,4 @@
   let pendingAction = null;
   function openAdGate(action) {
     pendingAction = action;
-    $('adTitle').textContent = action === 'wallet' ? 'View ad to open wallet' : 'Watch ad before playing';
-    $('adModal').classList.remove('hidden');
-  }
-  $('cancelAdBtn').addEventListener('click', () => { $('adModal').classList.add('hidden'); pendingAction = null; });
-  $('continueAdBtn').ad
+    $('adTitle').textContent = action === 'wallet' ? 'View ad to
