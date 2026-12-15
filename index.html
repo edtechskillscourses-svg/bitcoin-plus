@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <title>Bitcoin Plus</title>
-<meta name="app-version" content="2026-12-15-profile-referral-tap-fix">
+<meta name="app-version" content="2026-12-15-monetag-auto-interstitial">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://libtl.com/sdk.js" data-zone="12498730" data-sdk="show_12498730"></script>
 <style>
@@ -30,7 +30,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <body>
 <main class="wrap">
 <header><div class="brand"><div class="coin">₿</div>BITCOIN PLUS</div><div class="tag">● BITCOIN PLUS</div></header>
-<div class="adbar"><span class="adlabel">MONETAG</span><b>Advertisement</b><small id="homeAdStatus">Tap below to watch an ad when available</small><button class="secondary smallbtn" id="homeShowAd" style="margin-top:9px">SHOW AD</button></div>
+<div class="adbar"><span class="adlabel">MONETAG</span><b>Advertisement</b><small id="homeAdStatus">Automatic ads may appear during your session when available</small></div>
 <nav>
 <button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
 </nav>
@@ -80,8 +80,9 @@ const APP_SHORT_NAME='';
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1', PROFILE_KEY='bp_profile_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
-// Monetag In-App Interstitial: automatic ads during the app session (not an inline banner).
-try{if(typeof window.show_12498730==='function'){window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:45,timeout:8,everyPage:false}}).catch(err=>console.warn('Monetag auto ads unavailable:',err));}}catch(err){console.warn('Monetag auto ads could not be scheduled:',err);}
+// Monetag In-App Interstitial: automatic session ads using the user's dashboard settings.
+// This is an automatic interstitial format, not a permanently visible inline banner.
+try{if(typeof window.show_12498730==='function'){Promise.resolve(window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})).catch(err=>console.warn('Monetag auto ads unavailable:',err));}}catch(err){console.warn('Monetag auto ads could not be scheduled:',err);}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
 let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
@@ -134,7 +135,6 @@ $('copyRefCode').addEventListener('click',async()=>{if(!profile){alert('Please s
 async function copyText(value,field){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{field.focus();field.select();document.execCommand('copy');}return true;}catch(e){field.focus();field.select();return false;}}
 $('profileCopyCode').addEventListener('click',async()=>{if(!profile)return;const ok=await copyText(profile.referralCode,$('profileCode'));alert(ok?'Referral code copied.':'Select and copy your referral code.');});
 $('profileShareLink').addEventListener('click',async()=>{if(!profile)return;const link=makeReferralLink();if(!link){alert('A shareable link needs HTTPS hosting. For a Telegram Mini App deep link, configure your bot username and app short name. You can still copy your referral code.');return;}const shareData={title:'Join Bitcoin Plus',text:'Join Bitcoin Plus with my referral code '+profile.referralCode,url:link};if(navigator.share){try{await navigator.share(shareData);return;}catch(e){if(e&&e.name==='AbortError')return;}}const ok=await copyText(link,$('profileLink'));alert(ok?'Invite link copied. Share it anywhere.':'Select and copy the invitation link.');});
-$('homeShowAd').addEventListener('click',async()=>{const fn=window.show_12498730;if(typeof fn!=='function'){$('homeAdStatus').textContent='Monetag SDK is unavailable. Check hosting and SDK setup.';return;}const btn=$('homeShowAd');btn.disabled=true;btn.textContent='LOADING AD…';$('homeAdStatus').textContent='Loading advertisement…';try{const result=await fn({type:'end',requestVar:'home_banner',catchIfNoFeed:true});$('homeAdStatus').textContent=result&&result.reward_event_type==='valued'?'Ad completed successfully.':'Ad request finished. Availability depends on Monetag inventory.';}catch(err){console.warn('Monetag home ad failed',err);$('homeAdStatus').textContent='No ad available right now. Please try again later.';}finally{btn.disabled=false;btn.textContent='SHOW AD';}});
 let pendingGame=null,currentGame=null,spinNeedsAd=false;
 let skipAdForCurrentGame=false,continueWithoutAd=false;
 function openAd(game){skipAdForCurrentGame=false;pendingGame=game;$('adHeading').textContent='Advertisement before '+game;$('adMessage').textContent='Tap the button below to request a Monetag ad.';$('continueAd').textContent='SHOW AD & CONTINUE';$('continueAd').disabled=false;$('adModal').classList.add('show')}
