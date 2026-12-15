@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#07111f">
 <title>Bitcoin Plus</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- Monetag SDK -->
 <script src='//libtl.com/sdk.js' data-zone='12498730' data-sdk='show_12498730'></script>
 
 <style>
@@ -31,15 +30,17 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <body>
 <main class="wrap">
 <header><div class="brand"><div class="coin">₿</div>BITCOIN PLUS</div><div class="tag">● BITCOIN PLUS</div></header>
-<div class="adbar"><span class="adlabel">AD SPACE</span><b>Advertisement area</b><small>Ad provider can be connected after Telegram integration</small></div>
+<div class="adbar"><span class="adlabel">BITCOIN PLUS</span><b>Wallet & Mining</b><small>Monetag ads appear when you start mining or open Wallet</small></div>
 <nav>
-<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
+<button class="navbtn active" data-page="home">Bitcoin Plus</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
 </nav>
 
 <section class="page active" id="page-home">
-<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">START MINING</button><div class="status" id="mineStatus">Start mining once. Earn +1 BP automatically every 3 hours.</div></div>
-<div class="stats"><div class="stat"><small>TOTAL EARNED</small><strong id="earned">0 BP</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refBonus">0 BP</strong></div></div>
-<div class="card"><div class="row"><div><p>🎁 Daily check-in</p><small>Claim once every 24 hours</small></div><button class="secondary" id="dailyBtn">CLAIM +0.1</button></div><div class="status" id="dailyStatus">Daily reward available when claim button is active.</div></div>
+  <div class="card center">
+    <div class="brand" style="justify-content:center;font-size:16px"><div class="coin" style="width:34px;height:34px;font-size:19px">₿</div>BITCOIN PLUS</div>
+    <p class="muted">Your mining balance, rewards and activity are available in Wallet.</p>
+    <button class="primary" id="openWalletBtn">OPEN WALLET</button>
+  </div>
 </section>
 
 <section class="page" id="page-profile">
@@ -59,6 +60,10 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 <section class="page" id="page-wallet">
+<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">START MINING</button><div class="status" id="mineStatus">Start mining once. Earn +1 BP automatically every 3 hours.</div></div>
+<div class="stats"><div class="stat"><small>TOTAL EARNED</small><strong id="earned">0 BP</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refBonus">0 BP</strong></div></div>
+<div class="card"><div class="row"><div><p>🎁 Daily check-in</p><small>Claim once every 24 hours</small></div><button class="secondary" id="dailyBtn">CLAIM +0.1</button></div><div class="status" id="dailyStatus">Daily reward available when claim button is active.</div></div>
+
 <div class="card"><h2>👛 Wallet</h2><div class="center muted">AVAILABLE BP BALANCE</div><div class="balance center" id="walletBalance">0 <span>BP</span></div><div class="detail"><span>Asset</span><b>Bitcoin Plus Points</b></div><div class="detail"><span>Wallet status</span><b>Internal points wallet</b></div><div class="detail"><span>Withdrawals</span><b>Not enabled yet</b></div><h3 style="margin-top:18px">Recent activity</h3><div id="transactions" class="muted">No transactions yet.</div></div>
 </section>
 
@@ -75,6 +80,13 @@ const $=id=>document.getElementById(id);
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
+  async function showMonetagAd(placement){
+    if(typeof window.show_12498730 !== 'function'){
+      throw new Error('Monetag ad SDK is not ready. Please reopen the Mini App and try again.');
+    }
+    return await window.show_12498730({requestVar: placement});
+  }
+
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
 let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
@@ -94,8 +106,35 @@ $('refCount').textContent=String(data.referrals||0);renderTransactions();save()}
 function renderTransactions(){let box=$('transactions');if(!data.transactions.length){box.textContent='No transactions yet.';return}box.innerHTML=data.transactions.map(t=>'<div class="detail"><span>'+escapeHtml(t.label)+' · '+new Date(t.at).toLocaleString()+'</span><b>+'+fmt(t.amount)+' BP</b></div>').join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showPage(name){const target=$('page-'+name);if(!target)return;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));target.classList.add('active');if(name==='wallet')render();window.scrollTo(0,0)}
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-$('mineBtn').addEventListener('click',()=>{if(data.miningStartedAt)return;data.miningStartedAt=Date.now();data.miningCredited=0;save();render()});
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',async()=>{
+    const page=b.dataset.page;
+    if(page==='wallet' && !$('page-wallet').classList.contains('active')){
+      b.disabled=true;
+      try{
+        await showMonetagAd('wallet_open');
+        showPage('wallet');
+      }catch(err){
+        alert('Wallet ad could not be loaded. Please try again in a moment. '+(err&&err.message?err.message:''));
+      }finally{b.disabled=false}
+      return;
+    }
+    showPage(page);
+  }));
+  $('openWalletBtn')?.addEventListener('click',()=>document.querySelector('[data-page="wallet"]').click());
+$('mineBtn').addEventListener('click',async()=>{
+    if(data.miningStartedAt)return;
+    const btn=$('mineBtn');btn.disabled=true;btn.textContent='LOADING AD...';
+    try{
+      const result=await showMonetagAd('start_mining');
+      if(result?.reward_event_type!=='valued'){
+        toast($('mineStatus'),'Monetag did not confirm a valued ad view. Mining has not started.');
+        return;
+      }
+      data.miningStartedAt=Date.now();data.miningCredited=0;save();render();
+    }catch(err){
+      toast($('mineStatus'),'Ad could not be shown. Mining has not started. Please try again.');
+    }finally{render()}
+  });
 $('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const bot=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.bot&&tg.initDataUnsafe.bot.username;
