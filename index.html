@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07111f">
 <title>Bitcoin Plus</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src='//libtl.com/sdk.js' data-zone='12498730' data-sdk='show_12498730'></script>
+<script src="https://libtl.com/sdk.js" data-zone="12498730" data-sdk="show_12498730"></script>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#10243a;--panel2:#142c46;--line:#294966;--blue:#28b7f5;--green:#35e0a1;--muted:#9bb0c7;--white:#f4f8ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1b4168 0,#0b1b2e 42%,var(--bg) 80%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -29,7 +29,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <body>
 <main class="wrap">
 <header><div class="brand"><div class="coin">₿</div>BITCOIN PLUS</div><div class="tag">● BITCOIN PLUS</div></header>
-<div class="adbar"><span class="adlabel">AD SPACE</span><b>Advertisement area</b><small>Ad provider can be connected after Telegram integration</small></div>
+<div class="adbar"><span class="adlabel">MONETAG</span><b>Advertisement partner</b><small>Ads may appear before Mini Games when available</small></div>
 <nav>
 <button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
 </nav>
@@ -45,11 +45,11 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 <section class="page" id="page-referrals">
-<div class="card"><h2>👥 Referral Dashboard</h2><div class="stats"><div class="stat"><small>REFERRALS RECORDED HERE</small><strong id="refCount">0</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refReward">0 BP</strong></div></div><p class="muted">Share your personal Telegram invite link. Referral attribution and reward crediting need server verification; this page shows your invite link and locally recorded demo stats.</p><label class="field"><span>Your invite link</span><input class="copyinput" id="refLink" readonly></label><button class="primary" id="shareInvite">SHARE INVITE LINK</button><div class="detail"><span>Referral tracking</span><b>Server connection required</b></div></div>
+<div class="card"><h2>👥 Referral Dashboard</h2><div class="stats"><div class="stat"><small>REFERRALS RECORDED HERE</small><strong id="refCount">0</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refReward">0 BP</strong></div></div><p class="muted">Share your personal Telegram Mini App link on WhatsApp, Facebook, Instagram or anywhere. Set your bot details in the configuration at the top of the JavaScript code.</p><label class="field"><span>Your invite link</span><input class="copyinput" id="refLink" readonly></label><button class="primary" id="shareInvite">SHARE INVITE LINK</button><div class="detail"><span>Invite link format</span><b>Telegram startapp</b></div><div class="detail"><span>Referral crediting</span><b>Backend verification required</b></div></div>
 </section>
 
 <section class="page" id="page-games">
-<div class="card"><h2>🎮 Mini Games</h2><p class="muted">Choose a game. A demo ad screen appears before each game. Real ads require an approved ad provider.</p>
+<div class="card"><h2>🎮 Mini Games</h2><p class="muted">Choose a game. A Monetag ad is requested before each game when an ad is available.</p>
 <div class="game"><div class="gameicon">🎡</div><div class="gameinfo"><b>Lucky Spin</b><small>Possible prizes: 1 BP, 0.2 BP, 0.1 BP or Better Luck</small></div><button class="secondary smallbtn" data-game="spin">PLAY</button></div>
 <div class="game"><div class="gameicon">🎁</div><div class="gameinfo"><b>Lucky Box</b><small>Open a box for a random BP prize</small></div><button class="secondary smallbtn" data-game="box">PLAY</button></div>
 <div class="game"><div class="gameicon">⚡</div><div class="gameinfo"><b>Tap Challenge</b><small>Tap quickly and earn a small demo reward</small></div><button class="secondary smallbtn" data-game="tap">PLAY</button></div>
@@ -64,12 +64,17 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Real user authentication, secure referrals, advertising and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
 </main>
 
-<div class="modal" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot">Advertisement placement<br><small class="muted">Provider integration pending</small></div><p class="muted center">This is an ad placeholder, not a live paid advertisement.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
+<div class="modal" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot" id="adMessage">Tap continue to request an advertisement.</div><p class="muted center">An ad is not guaranteed on every request. Availability depends on your Monetag zone and inventory.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
 
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+// IMPORTANT: Set these two values before publishing.
+// BOT_USERNAME: your Telegram bot username without @.
+// APP_SHORT_NAME: leave blank for a configured Main Mini App; otherwise enter the Mini App short name from BotFather.
+const BOT_USERNAME='YOUR_BOT_USERNAME';
+const APP_SHORT_NAME='';
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
@@ -96,14 +101,69 @@ document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>s
 $('mineBtn').addEventListener('click',()=>{if(data.miningStartedAt)return;data.miningStartedAt=Date.now();data.miningCredited=0;save();render()});
 $('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-const bot=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.bot&&tg.initDataUnsafe.bot.username;
-const uid=user&&user.id;$('refLink').value=bot&&uid?'https://t.me/'+bot+'?start='+uid:'Open this app in Telegram to create your personal invite link';
-$('shareInvite').addEventListener('click',async()=>{let link=$('refLink').value;if(navigator.share){try{await navigator.share({title:'Join Bitcoin Plus',url:link})}catch(e){}}else{try{await navigator.clipboard.writeText(link);alert('Invite link copied')}catch(e){$('refLink').select();document.execCommand('copy');alert('Invite link copied')}}});
+const uid=user&&user.id;
+function makeReferralLink(){
+  if(!uid) return '';
+  const botName=String(BOT_USERNAME||'').trim().replace(/^@/,'');
+  if(!botName || botName==='YOUR_BOT_USERNAME') return '';
+  const referralCode=encodeURIComponent(String(uid));
+  return APP_SHORT_NAME
+    ? 'https://t.me/'+botName+'/'+encodeURIComponent(APP_SHORT_NAME)+'?startapp='+referralCode
+    : 'https://t.me/'+botName+'?startapp='+referralCode;
+}
+function refreshReferralLink(){
+  const link=makeReferralLink();
+  $('refLink').value=link || (!uid ? 'Open Bitcoin Plus inside Telegram to generate your invite link' : 'Referral link setup required: add your bot username in the code');
+  $('shareInvite').disabled=!link;
+}
+refreshReferralLink();
+$('shareInvite').addEventListener('click',async()=>{
+  const link=makeReferralLink();
+  if(!link){alert('Referral link is not configured yet. Add your Telegram bot username in BOT_USERNAME at the top of the JavaScript code.');return;}
+  const shareData={title:'Join Bitcoin Plus',text:'Join me on Bitcoin Plus!',url:link};
+  if(navigator.share){try{await navigator.share(shareData);return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);}else{$('refLink').select();document.execCommand('copy');}alert('Referral link copied. You can share it anywhere.');}
+  catch(e){$('refLink').select();alert('Select and copy your referral link.');}
+});
 let pendingGame=null,currentGame=null,spinNeedsAd=false;
-function openAd(game){pendingGame=game;$('adHeading').textContent='Advertisement before '+game;$('continueAd').textContent='CONTINUE TO '+game.toUpperCase();$('adModal').classList.add('show')}
+let skipAdForCurrentGame=false;
+function openAd(game){skipAdForCurrentGame=false;pendingGame=game;$('adHeading').textContent='Advertisement before '+game;$('adMessage').textContent='Tap the button below to request a Monetag ad.';$('continueAd').textContent='SHOW AD & CONTINUE';$('continueAd').disabled=false;$('adModal').classList.add('show')}
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openAd(b.dataset.game)));
 $('cancelAd').addEventListener('click',()=>{$('adModal').classList.remove('show');pendingGame=null});
-$('continueAd').addEventListener('click',()=>{$('adModal').classList.remove('show');currentGame=pendingGame;pendingGame=null;if(currentGame==='spin')spinNeedsAd=false;$('gamePanel').classList.remove('hidden');$('gameTitle').textContent=currentGame==='spin'?'Lucky Spin':currentGame==='box'?'Lucky Box':'Tap Challenge';$('wheel').textContent=currentGame==='spin'?'🎡':currentGame==='box'?'🎁':'⚡';$('playGame').disabled=false;$('playGame').textContent=currentGame==='spin'?'SPIN NOW':currentGame==='box'?'OPEN BOX':'START TAP CHALLENGE';$('gameResult').textContent='Good luck!';$('gamePanel').scrollIntoView({behavior:'smooth',block:'center'})});
+function launchPendingGame(){
+  $('adModal').classList.remove('show');currentGame=pendingGame;pendingGame=null;
+  if(currentGame==='spin')spinNeedsAd=false;
+  $('gamePanel').classList.remove('hidden');
+  $('gameTitle').textContent=currentGame==='spin'?'Lucky Spin':currentGame==='box'?'Lucky Box':'Tap Challenge';
+  $('wheel').textContent=currentGame==='spin'?'🎡':currentGame==='box'?'🎁':'⚡';
+  $('playGame').disabled=false;
+  $('playGame').textContent=currentGame==='spin'?'SPIN NOW':currentGame==='box'?'OPEN BOX':'START TAP CHALLENGE';
+  $('gameResult').textContent='Good luck!';
+  $('gamePanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('continueAd').addEventListener('click',async()=>{
+  if(skipAdForCurrentGame){skipAdForCurrentGame=false;launchPendingGame();return;}
+  const showAd=window.show_12498730;
+  if(typeof showAd!=='function'){
+    $('adMessage').textContent='Monetag SDK did not load. Check the SDK script, hosting and Telegram WebView connection.';
+    $('continueAd').textContent='CONTINUE WITHOUT AD';
+    skipAdForCurrentGame=true;
+    return;
+  }
+  $('continueAd').disabled=true;
+  $('continueAd').textContent='LOADING AD…';
+  $('adMessage').textContent='Requesting an advertisement from Monetag…';
+  try{
+    await showAd();
+    launchPendingGame();
+  }catch(err){
+    console.warn('Monetag ad request failed:',err);
+    $('adMessage').textContent='No ad is available right now or the ad request failed. You can retry or continue without an ad.';
+    $('continueAd').textContent='CONTINUE WITHOUT AD';
+    $('continueAd').disabled=false;
+    skipAdForCurrentGame=true;
+  }
+});
 $('closeGame').addEventListener('click',()=>{$('gamePanel').classList.add('hidden');currentGame=null});
 $('playGame').addEventListener('click',()=>{if(!currentGame)return;if(currentGame==='spin'){if(spinNeedsAd){openAd('spin');return}let r=Math.random(),prize=0,msg='Better luck next time!';if(r<.12){prize=1;msg='Congratulations! You won +1 BP'}else if(r<.42){prize=.2;msg='You won +0.2 BP'}else if(r<.72){prize=.1;msg='You won +0.1 BP'}$('wheel').textContent=prize?'+'+fmt(prize):'🍀';$('gameResult').textContent=msg;if(prize)credit(prize,'Lucky Spin');spinNeedsAd=true;$('playGame').textContent='WATCH AD TO SPIN AGAIN'}else if(currentGame==='box'){let prizes=[0,.1,.2,.5],prize=prizes[Math.floor(Math.random()*prizes.length)];$('wheel').textContent='🎉';$('gameResult').textContent=prize?'Lucky Box: +'+fmt(prize)+' BP':'Empty box. Try again!';if(prize)credit(prize,'Lucky Box')}else{let taps=0;$('playGame').disabled=true;$('gameResult').textContent='Tap the button 10 times!';$('playGame').textContent='TAP '+taps+'/10';const handler=()=>{taps++;$('playGame').textContent='TAP '+taps+'/10';if(taps>=10){$('playGame').removeEventListener('click',handler);$('playGame').disabled=false;$('playGame').textContent='PLAY AGAIN';$('gameResult').textContent='Challenge complete! +0.1 BP';credit(.1,'Tap Challenge')}};$('playGame').addEventListener('click',handler,{once:false})}});
 render();setInterval(render,1000);
@@ -111,4 +171,3 @@ render();setInterval(render,1000);
 </script>
 </body>
 </html>
-
