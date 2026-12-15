@@ -45,7 +45,7 @@
     .ad-banner{margin:0 0 12px;padding:9px 12px;border:1px dashed #42617d;border-radius:12px;background:#0d2034;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:48px}
     .ad-banner b{font-size:12px}.ad-banner small{font-size:10px;color:var(--muted)}
     .ad-label{font-size:9px;letter-spacing:1px;color:#ffd477;border:1px solid #80652f;border-radius:5px;padding:3px 5px;font-weight:800}
-    .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:3px 0 12px;margin-bottom:4px}
+    .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:3px 0 12px;margin-bottom:4px;position:relative;z-index:2}
     .nav-btn{width:100%;min-width:0;padding:11px 6px;border-radius:20px;background:#132a42;color:#b9cbe0;font-size:11px;box-shadow:none;border:1px solid #284661}
     .nav-btn.active{background:linear-gradient(90deg,#238ecb,#159b83);color:#061525;border-color:transparent}
     .page{display:none}.page.active{display:block}
@@ -94,13 +94,13 @@
       <button type="button" class="nav-btn" data-page="kyc">KYC</button>
     </nav>
 
-    <section class="page active" id="page-home">
+    <section class="page active" id="page-home" aria-hidden="false">
       <section class="hero">
         <div class="eyebrow">Your mining points</div>
         <div class="balance" id="balance">0 <span>BP</span></div>
-        <div class="unit">Bitcoin Plus Points · Not real BTC</div>
+        <div class="unit">Your Bitcoin Plus mining balance</div>
         <div class="mine-orb">⛏️</div>
-        <button id="mineBtn">START MINING</button>
+        <button type="button" id="mineBtn">START MINING</button>
         <div class="subnote" id="mineStatus">Start mining to earn +1 BP every 3 hours.</div>
       </section>
       <div class="stats">
@@ -111,12 +111,12 @@
         <h2>🎁 Daily reward</h2>
         <div class="row">
           <div><p><b>Daily check-in</b></p><small>Claim +0.1 BP once every 24 hours</small></div>
-          <button class="mini" id="dailyBtn">CLAIM +0.1</button>
+          <button type="button" class="mini" id="dailyBtn">CLAIM +0.1</button>
         </div>
       </section>
     </section>
 
-    <section class="page" id="page-profile">
+    <section class="page" id="page-profile" aria-hidden="true">
       <section class="section">
         <h2>👤 My Profile</h2>
         <div class="profile-avatar" id="profileAvatar">₿</div>
@@ -133,7 +133,7 @@
       </section>
     </section>
 
-    <section class="page" id="page-referrals">
+    <section class="page" id="page-referrals" aria-hidden="true">
       <section class="section">
         <h2>👥 Referral Dashboard</h2>
         <div class="stats">
@@ -143,7 +143,7 @@
         <p class="muted">Invite friends using your personal link. Referral counts and rewards will update after secure backend tracking is connected.</p>
         <div class="refbox">
           <input id="refLink" readonly value="Open inside Telegram to generate your invite link" />
-          <button class="mini secondary" id="copyBtn">COPY</button>
+          <button type="button" class="mini secondary" id="copyBtn">COPY</button>
         </div>
         <div class="detail-list">
           <div><span>Referral status</span><b>Backend pending</b></div>
@@ -152,35 +152,35 @@
       </section>
     </section>
 
-    <section class="page" id="page-games">
+    <section class="page" id="page-games" aria-hidden="true">
       <section class="section">
         <h2>🎮 Mini Games</h2>
         <p class="muted">Watch an ad before entering a game. Rewards shown here are demo BP points.</p>
         <div class="game-card">
           <div class="game-icon">🎡</div>
           <div class="game-info"><b>Lucky Spin</b><small>Spin for a chance to win BP</small></div>
-          <button class="mini" data-game="spin">PLAY</button>
+          <button type="button" class="mini" data-game="spin">PLAY</button>
         </div>
         <div class="game-card">
           <div class="game-icon">🎁</div>
           <div class="game-info"><b>Lucky Box</b><small>Try your luck with a mystery box</small></div>
-          <button class="mini secondary" data-game="box">PLAY</button>
+          <button type="button" class="mini secondary" data-game="box">PLAY</button>
         </div>
         <div class="game-card">
           <div class="game-icon">⚡</div>
           <div class="game-info"><b>Tap Challenge</b><small>Quick reaction mini game</small></div>
-          <button class="mini secondary" data-game="tap">PLAY</button>
+          <button type="button" class="mini secondary" data-game="tap">PLAY</button>
         </div>
         <div id="gameArea" class="game-area hidden">
           <h3 id="gameTitle">Lucky Spin</h3>
           <div class="wheel" id="wheel">🎡</div>
           <p class="muted center" id="gameMessage">Ready to try your luck?</p>
-          <button id="spinBtn">SPIN NOW</button>
+          <button type="button" id="spinBtn">SPIN NOW</button>
         </div>
       </section>
     </section>
 
-    <section class="page" id="page-wallet">
+    <section class="page" id="page-wallet" aria-hidden="true">
       <section class="section">
         <h2>👛 My Wallet</h2>
         <div class="wallet-balance"><small>Available demo balance</small><strong id="walletBalance">0 BP</strong></div>
@@ -193,7 +193,7 @@
       </section>
     </section>
 
-    <section class="page" id="page-kyc">
+    <section class="page" id="page-kyc" aria-hidden="true">
       <section class="section">
         <h2>🛡️ KYC & Verification</h2>
         <div class="kyc-status"><span class="status-dot"></span><b>KYC not started</b></div>
@@ -216,8 +216,8 @@
       <h3 id="adTitle">Ad before you play</h3>
       <div class="ad-placeholder">Your ad will appear here<br><small>Ad network integration pending</small></div>
       <p class="muted center">This is a demo ad screen. No real ad is being served yet.</p>
-      <button id="continueAdBtn">CONTINUE (DEMO)</button>
-      <button class="mini secondary close-modal" id="cancelAdBtn">CANCEL</button>
+      <button type="button" id="continueAdBtn">CONTINUE (DEMO)</button>
+      <button type="button" class="mini secondary close-modal" id="cancelAdBtn">CANCEL</button>
     </div>
   </div>
   <div class="toast" id="toast"></div>
@@ -276,16 +276,26 @@
   }
 
   function showPage(name) {
-    const target = $('page-' + name);
+    const target = document.getElementById('page-' + name);
     if (!target) return;
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('active');
+      page.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('.nav-btn[data-page]').forEach(button => {
+      const selected = button.dataset.page === name;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-current', selected ? 'page' : 'false');
+    });
     target.classList.add('active');
+    target.setAttribute('aria-hidden', 'false');
     if (name === 'wallet') openAdGate('wallet');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }
-  document.querySelectorAll('.nav-btn[data-page]').forEach(b => {
-    b.addEventListener('click', event => { event.preventDefault(); showPage(b.dataset.page); });
+  document.querySelectorAll('.nav-btn[data-page]').forEach(button => {
+    button.addEventListener('click', function () {
+      showPage(this.dataset.page);
+    });
   });
 
   $('mineBtn').addEventListener('click', () => {
@@ -308,14 +318,4 @@
   $('profileAvatar').textContent = user?.first_name?.[0]?.toUpperCase() || '₿';
 
   const botName = tg?.initDataUnsafe?.bot?.username;
-  if (botName && user?.id) $('refLink').value = `https://t.me/${botName}?start=${user.id}`;
-  else $('refLink').value = 'https://t.me/YOUR_BOT_USERNAME?start=YOUR_ID';
-  $('copyBtn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('refLink').value); toast('Invite link copied'); }
-    catch(e) { $('refLink').select(); document.execCommand('copy'); toast('Invite link copied'); }
-  });
-
-  let pendingAction = null;
-  function openAdGate(action) {
-    pendingAction = action;
-    $('adTitle').textContent = action === 'wallet' ? 'View ad to
+  if (botName && user?.id) $('refLink').value = `h
