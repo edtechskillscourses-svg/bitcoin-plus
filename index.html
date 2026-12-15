@@ -24,7 +24,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 .game{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #263e56}.gameicon{width:44px;height:44px;display:grid;place-items:center;background:#1b3856;border-radius:13px;font-size:23px}.gameinfo{flex:1}.gameinfo b{display:block;font-size:13px}.gameinfo small{color:var(--muted);font-size:10px}
 .wheel{width:165px;height:165px;margin:15px auto;border-radius:50%;border:7px solid #dcecff;background:conic-gradient(#28a8ef 0 25%,#35d9a4 25% 50%,#f0b94e 50% 75%,#8b75e8 75%);display:grid;place-items:center;font-size:37px;box-shadow:0 0 25px #168ce966}
 .result{padding:12px;background:#0a1a2b;border-radius:12px;text-align:center;color:var(--green);font-weight:800;margin:10px 0}
-.modal{position:fixed;inset:0;background:#000b;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modalbox{width:min(100%,390px);background:#12243a;border:1px solid #315574;border-radius:19px;padding:20px}.adslot{border:1px dashed #67819a;border-radius:12px;padding:30px 10px;text-align:center;margin:14px 0;color:#dcecff}.hidden{display:none!important}footer{text-align:center;color:#748aa2;font-size:10px;line-height:1.6;padding:10px}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modalbox{width:min(100%,390px);background:#12243a;border:1px solid #315574;border-radius:19px;padding:20px}.adslot{border:1px dashed #67819a;border-radius:12px;padding:30px 10px;text-align:center;margin:14px 0;color:#dcecff}.hidden{display:none!important}body.signup-locked nav,body.signup-locked #homeAdBar,body.signup-locked footer{display:none!important}body.signup-locked .page:not(#page-profile){display:none!important}body.signup-locked #page-profile{display:block!important}body.signup-locked #profileCard{display:none!important}body.signup-locked #signupCard{display:block!important;min-height:calc(100vh - 120px);margin-top:24px}body.signup-locked #signupCard .primary{margin-top:8px}footer{text-align:center;color:#748aa2;font-size:10px;line-height:1.6;padding:10px}
 </style>
 </head>
 <body>
@@ -63,7 +63,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 
-<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. This demo stores profile and points on this device only. Secure multi-user accounts, referral tracking, advertising rewards and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
+<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Signup is required before app features unlock. This demo stores profile and points on this device only. Secure multi-user accounts, referral tracking, advertising rewards and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
 </main>
 
 <div class="modal" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot" id="adMessage">Press SHOW AD & CONTINUE to start the ad.</div><p class="muted center">An ad is not guaranteed on every request. Availability depends on your Monetag zone and inventory.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
@@ -75,27 +75,25 @@ const $=id=>document.getElementById(id);
 // IMPORTANT: Set these two values before publishing.
 // BOT_USERNAME: your Telegram bot username without @.
 // APP_SHORT_NAME: leave blank for a configured Main Mini App; otherwise enter the Mini App short name from BotFather.
-const BOT_USERNAME='BitcoinPlusMiningBot';
-const APP_SHORT_NAME='BitcoinPlus';
+const BOT_USERNAME='YOUR_BOT_USERNAME';
+const APP_SHORT_NAME='';
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1', PROFILE_KEY='bp_profile_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
-// Start Monetag only after signup, when the user enters Home.
-function startMonetagAutoAds(){
-  if(window.__bpMonetagAutoStarted)return;
-  if(typeof window.show_12498730!=='function'){
-    console.warn('Monetag SDK function not available; check SDK load, zone activation and hosting.');
-    return;
-  }
-  window.__bpMonetagAutoStarted=true;
-  try{
-    const result=window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
-    if(result&&typeof result.catch==='function')result.catch(err=>console.warn('Monetag auto ads unavailable:',err));
-  }catch(err){
-    window.__bpMonetagAutoStarted=false;
-    console.warn('Monetag auto ads could not be scheduled:',err);
-  }
-}
+// Monetag In-App Interstitial: start the automatic ad schedule once when the app opens.
+// This is an automatic interstitial format, not a permanently visible inline banner.
+(function startMonetagAutoAds(){
+  const run=()=>{
+    if(window.__bpMonetagAutoStarted)return;
+    if(typeof window.show_12498730!=='function'){console.warn('Monetag SDK function not available; check SDK load, zone activation and hosting.');return;}
+    window.__bpMonetagAutoStarted=true;
+    try{
+      const result=window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
+      if(result&&typeof result.catch==='function')result.catch(err=>console.warn('Monetag auto ads unavailable:',err));
+    }catch(err){window.__bpMonetagAutoStarted=false;console.warn('Monetag auto ads could not be scheduled:',err);}
+  };
+  if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});
+})();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
 let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
@@ -114,22 +112,12 @@ let can=!data.lastDaily||Date.now()-data.lastDaily>=DAY;$('dailyBtn').disabled=!
 $('refCount').textContent=String(data.referrals||0);renderTransactions();save()}
 function renderTransactions(){let box=$('transactions');if(!data.transactions.length){box.textContent='No transactions yet.';return}box.innerHTML=data.transactions.map(t=>'<div class="detail"><span>'+escapeHtml(t.label)+' · '+new Date(t.at).toLocaleString()+'</span><b>+'+fmt(t.amount)+' BP</b></div>').join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showPage(name){
-  if(!profile && ['home','games','wallet'].includes(name)){
-    name='profile';
-    toast($('signupStatus'),'Please create your account first to access mining and other features.');
-  }
-  const target=$('page-'+name);if(!target)return;
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-  target.classList.add('active');
-  if(name==='wallet')render();
-  if(name==='home' && profile)startMonetagAutoAds();
-  window.scrollTo(0,0);
-}
+let profile=null;
+function applySignupGate(){const locked=!profile;document.body.classList.toggle('signup-locked',locked);if(locked){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-profile').classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));}else{document.body.classList.remove('signup-locked');}}
+function showPage(name){if(!profile&&name!=='profile'){name='profile';$('signupStatus').textContent='Please create your account first. Signup is required to use Bitcoin Plus.';}const target=$('page-'+name);if(!target)return;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));target.classList.add('active');if(name==='wallet')render();window.scrollTo(0,0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-$('mineBtn').addEventListener('click',()=>{if(!profile){showPage('profile');return;}if(data.miningStartedAt)return;data.miningStartedAt=Date.now();data.miningCredited=0;save();render()});
-$('dailyBtn').addEventListener('click',()=>{if(!profile){showPage('profile');return;}if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
+$('mineBtn').addEventListener('click',()=>{if(data.miningStartedAt)return;data.miningStartedAt=Date.now();data.miningCredited=0;save();render()});
+$('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const uid=user&&user.id;
 function readIncomingReferral(){
@@ -138,34 +126,34 @@ function readIncomingReferral(){
 const incomingReferral=readIncomingReferral();
 if(incomingReferral && !$('signupRef').value) $('signupRef').value=incomingReferral;
 function readProfile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){return null}}
-let profile=readProfile();
+profile=readProfile();
 function makeCode(){return 'BP'+Math.random().toString(36).slice(2,8).toUpperCase()}
 function makeReferralLink(){
-  if(!profile || !profile.referralCode) return '';
+  if(!profile||!profile.referralCode)return '';
   const botName=String(BOT_USERNAME||'').trim().replace(/^@/,'');
-  const appName=String(APP_SHORT_NAME||'').trim();
-  // Always use the branded Telegram Mini App deep link. Never expose the hosting URL.
-  if(!botName || botName==='YOUR_BOT_USERNAME' || !appName) return '';
-  return 'https://t.me/'+botName+'/'+encodeURIComponent(appName)+'?startapp='+encodeURIComponent(profile.referralCode);
+  if(botName && botName!=='YOUR_BOT_USERNAME') return APP_SHORT_NAME ? 'https://t.me/'+botName+'/'+encodeURIComponent(APP_SHORT_NAME)+'?startapp='+encodeURIComponent(profile.referralCode) : 'https://t.me/'+botName+'?startapp='+encodeURIComponent(profile.referralCode);
+  if(/^https?:$/.test(location.protocol)){const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('ref',profile.referralCode);return url.toString();}
+  return '';
 }
 function refreshProfile(){
   $('signupCard').classList.toggle('hidden',!!profile);$('profileCard').classList.toggle('hidden',!profile);
-  if(profile){const link=makeReferralLink();$('profileName').textContent=profile.name;$('profileEmail').textContent=profile.email;$('profileCountry').textContent=profile.country||'Not provided';$('profileCode').textContent=profile.referralCode;$('profileLink').value=link||'Open Bitcoin Plus from Telegram to create a private Telegram invitation link.';$('myRefCode').value=profile.referralCode;$('refLink').value=link||'Open Bitcoin Plus from Telegram to create a private Telegram invitation link.';}
+  if(profile){const link=makeReferralLink();$('profileName').textContent=profile.name;$('profileEmail').textContent=profile.email;$('profileCountry').textContent=profile.country||'Not provided';$('profileCode').textContent=profile.referralCode;$('profileLink').value=link||'Host on HTTPS to generate a shareable web link; configure BOT_USERNAME for a Telegram Mini App link.';$('myRefCode').value=profile.referralCode;$('refLink').value=link||'Host on HTTPS and set BOT_USERNAME for a Telegram Mini App link.';}
   else{$('myRefCode').value='';$('refLink').value='';$('profileLink').value='';}
 }
-$('signupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country){$('signupStatus').textContent='Please enter your name, valid email and country.';return;}profile={name,email,country,referralCode:makeCode(),referredBy:ref||null,createdAt:Date.now()};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));refreshProfile();$('signupStatus').textContent=ref?'Account created locally. Referral code saved: '+ref:'Account created locally. Your referral code is ready.';showPage('home');});
-$('editProfile').addEventListener('click',()=>{if(!profile)return;$('signupName').value=profile.name;$('signupEmail').value=profile.email;$('signupCountry').value=profile.country||'';$('signupRef').value=profile.referredBy||'';profile=null;localStorage.removeItem(PROFILE_KEY);refreshProfile();showPage('profile')});
+$('signupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country||!$('signupEmail').checkValidity()){$('signupStatus').textContent='Please enter your full name, a valid email address and country.';return;}if(ref&&!/^BP[A-Z0-9]{4,12}$/.test(ref)){$('signupStatus').textContent='Referral code format looks invalid. Check the code and try again.';return;}profile={name,email,country,referralCode:makeCode(),referredBy:ref||null,createdAt:Date.now(),telegramUserId:uid||null};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));refreshProfile();applySignupGate();$('signupStatus').textContent='Signup complete on this device. Welcome to Bitcoin Plus!';showPage('home');});
+$('editProfile').addEventListener('click',()=>{if(!profile)return;$('signupName').value=profile.name;$('signupEmail').value=profile.email;$('signupCountry').value=profile.country||'';$('signupRef').value=profile.referredBy||'';profile=null;localStorage.removeItem(PROFILE_KEY);refreshProfile();applySignupGate();showPage('profile')});
 refreshProfile();
-if(profile){showPage('home');}else{showPage('profile');}
-$('shareInvite').addEventListener('click',async()=>{const link=makeReferralLink();if(!profile){alert('Please sign up first to create your personal referral link.');showPage('profile');return;}if(!link){alert('Open Bitcoin Plus from Telegram and try again. Your referral code is '+profile.referralCode);return;}const shareData={title:'Join Bitcoin Plus',text:'Join Bitcoin Plus using my personal invite link:',url:link};if(navigator.share){try{await navigator.share(shareData);return}catch(e){if(e&&e.name==='AbortError')return}}const ok=await copyText(link,$('refLink'));alert(ok?'Invitation link copied. Share it anywhere.':'Select and copy the invitation link.')});
+applySignupGate();
+if(!profile){showPage('profile');$('signupStatus').textContent=incomingReferral?'Welcome! Complete signup to join with referral code '+incomingReferral+'.':'Create your account to unlock Bitcoin Plus.';}
+$('shareInvite').addEventListener('click',async()=>{const link=makeReferralLink();if(!profile){alert('Please sign up first to create your personal referral link.');showPage('profile');return;}if(!link){alert('Host this app on HTTPS and configure BOT_USERNAME to create a Telegram invite link. Your referral code is '+profile.referralCode);return;}const shareData={title:'Join Bitcoin Plus',text:'Join me on Bitcoin Plus! Use my referral code '+profile.referralCode,url:link};if(navigator.share){try{await navigator.share(shareData);return}catch(e){if(e&&e.name==='AbortError')return}}const ok=await copyText(link,$('refLink'));alert(ok?'Invitation link copied. Share it anywhere.':'Select and copy the invitation link.')});
 $('copyRefCode').addEventListener('click',async()=>{if(!profile){alert('Please sign up first.');showPage('profile');return;}try{await navigator.clipboard.writeText(profile.referralCode);alert('Referral code copied: '+profile.referralCode)}catch(e){$('myRefCode').select();document.execCommand('copy');alert('Referral code selected.')}});
 async function copyText(value,field){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);else{field.focus();field.select();document.execCommand('copy');}return true;}catch(e){field.focus();field.select();return false;}}
 $('profileCopyCode').addEventListener('click',async()=>{if(!profile)return;const ok=await copyText(profile.referralCode,$('profileCode'));alert(ok?'Referral code copied.':'Select and copy your referral code.');});
-$('profileShareLink').addEventListener('click',async()=>{if(!profile)return;const link=makeReferralLink();if(!link){alert('Open Bitcoin Plus from Telegram to create your private Telegram invitation link. You can still copy your referral code.');return;}const shareData={title:'Join Bitcoin Plus',text:'Join Bitcoin Plus using my personal invite link:',url:link};if(navigator.share){try{await navigator.share(shareData);return;}catch(e){if(e&&e.name==='AbortError')return;}}const ok=await copyText(link,$('profileLink'));alert(ok?'Invite link copied. Share it anywhere.':'Select and copy the invitation link.');});
+$('profileShareLink').addEventListener('click',async()=>{if(!profile)return;const link=makeReferralLink();if(!link){alert('A shareable link needs HTTPS hosting. For a Telegram Mini App deep link, configure your bot username and app short name. You can still copy your referral code.');return;}const shareData={title:'Join Bitcoin Plus',text:'Join Bitcoin Plus with my referral code '+profile.referralCode,url:link};if(navigator.share){try{await navigator.share(shareData);return;}catch(e){if(e&&e.name==='AbortError')return;}}const ok=await copyText(link,$('profileLink'));alert(ok?'Invite link copied. Share it anywhere.':'Select and copy the invitation link.');});
 let pendingGame=null,currentGame=null,spinNeedsAd=false;
 let skipAdForCurrentGame=false,continueWithoutAd=false;
 function openAd(game){skipAdForCurrentGame=false;pendingGame=game;$('adHeading').textContent='Advertisement before '+game;$('adMessage').textContent='Tap the button below to request a Monetag ad.';$('continueAd').textContent='SHOW AD & CONTINUE';$('continueAd').disabled=false;$('adModal').classList.add('show')}
-document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>{if(!profile){showPage('profile');return;}openAd(b.dataset.game)}));
+document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openAd(b.dataset.game)));
 $('cancelAd').addEventListener('click',()=>{$('adModal').classList.remove('show');pendingGame=null});
 function launchPendingGame(){
   $('adModal').classList.remove('show');currentGame=pendingGame;pendingGame=null;
