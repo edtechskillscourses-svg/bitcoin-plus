@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <title>Bitcoin Plus</title>
-<meta name="app-version" content="2026-12-15-monetag-auto-interstitial">
+<meta name="app-version" content="2026-12-15-monetag-auto-interstitial-v2">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://libtl.com/sdk.js" data-zone="12498730" data-sdk="show_12498730"></script>
 <style>
@@ -30,7 +30,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 <body>
 <main class="wrap">
 <header><div class="brand"><div class="coin">₿</div>BITCOIN PLUS</div><div class="tag">● BITCOIN PLUS</div></header>
-<div class="adbar"><span class="adlabel">MONETAG</span><b>Advertisement</b><small id="homeAdStatus">Automatic ads may appear during your session when available</small></div>
+<div class="adbar" id="homeAdBar"><span class="adlabel">MONETAG</span><b>Automatic Advertisement</b><small id="homeAdStatus">Ads are scheduled automatically. No button or customer action is required.</small></div>
 <nav>
 <button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="profile">Profile</button><button class="navbtn" data-page="referrals">Referrals</button><button class="navbtn" data-page="games">Mini Games</button><button class="navbtn" data-page="wallet">Wallet</button>
 </nav>
@@ -75,14 +75,25 @@ const $=id=>document.getElementById(id);
 // IMPORTANT: Set these two values before publishing.
 // BOT_USERNAME: your Telegram bot username without @.
 // APP_SHORT_NAME: leave blank for a configured Main Mini App; otherwise enter the Mini App short name from BotFather.
-const BOT_USERNAME='YOUR_BOT_USERNAME';
-const APP_SHORT_NAME='';
+const BOT_USERNAME='BitcoinPlusMiningBot';
+const APP_SHORT_NAME='BitcoinPlus';
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1', PROFILE_KEY='bp_profile_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
-// Monetag In-App Interstitial: automatic session ads using the user's dashboard settings.
+// Monetag In-App Interstitial: start the automatic ad schedule once when the app opens.
 // This is an automatic interstitial format, not a permanently visible inline banner.
-try{if(typeof window.show_12498730==='function'){Promise.resolve(window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})).catch(err=>console.warn('Monetag auto ads unavailable:',err));}}catch(err){console.warn('Monetag auto ads could not be scheduled:',err);}
+(function startMonetagAutoAds(){
+  const run=()=>{
+    if(window.__bpMonetagAutoStarted)return;
+    if(typeof window.show_12498730!=='function'){console.warn('Monetag SDK function not available; check SDK load, zone activation and hosting.');return;}
+    window.__bpMonetagAutoStarted=true;
+    try{
+      const result=window.show_12498730({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
+      if(result&&typeof result.catch==='function')result.catch(err=>console.warn('Monetag auto ads unavailable:',err));
+    }catch(err){window.__bpMonetagAutoStarted=false;console.warn('Monetag auto ads could not be scheduled:',err);}
+  };
+  if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});
+})();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
 let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
