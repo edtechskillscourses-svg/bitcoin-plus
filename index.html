@@ -36,7 +36,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </nav>
 
 <section class="page active" id="page-home">
-<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">START MINING</button><div class="status" id="mineStatus">Start mining once. Earn +1 BP automatically every 3 hours.</div></div>
+<div class="card hero"><div class="eyebrow">YOUR MINING BALANCE</div><div class="balance" id="balance">0 <span>BP</span></div><div class="muted">Bitcoin Plus Points</div><div class="mineicon">⛏️</div><button class="primary" id="mineBtn">START MINING</button><div class="status" id="mineStatus">Press START MINING to claim +1 BP. You can mine once every 3 hours.</div></div>
 <div class="stats"><div class="stat"><small>TOTAL EARNED</small><strong id="earned">0 BP</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refBonus">0 BP</strong></div></div>
 <div class="card"><div class="row"><div><p>🎁 Daily check-in</p><small>Claim once every 24 hours</small></div><button class="secondary" id="dailyBtn">CLAIM +0.1</button></div><div class="status" id="dailyStatus">Daily reward available when claim button is active.</div></div>
 </section>
@@ -83,18 +83,22 @@ if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundC
 // No app-wide automatic ads: ads are requested only by specific user actions.
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
-let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
+let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,lastMiningClaim:0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
 if(!Array.isArray(data.transactions))data.transactions=[];
+// Disable legacy automatic-mining state from older versions; do not grant offline rewards.
+data.miningStartedAt=0;data.miningCredited=0;
+if(typeof data.lastMiningClaim!=='number')data.lastMiningClaim=0;
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 delete data.kyc;delete data.profile;
 function fmt(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function toast(el,msg){el.textContent=msg}
 function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()});data.transactions=data.transactions.slice(0,20)}
 function credit(amount,label){data.balance=Number((data.balance+amount).toFixed(2));data.earned=Number((data.earned+amount).toFixed(2));log(label,amount);save();render()}
-function updateMining(){if(!data.miningStartedAt)return;const done=Math.floor((Date.now()-data.miningStartedAt)/THREE_HOURS);const due=Math.max(0,done-data.miningCredited);if(due){data.balance+=due;data.earned+=due;data.miningCredited+=due;log('Mining reward',due);save()}}
-function render(){updateMining();$('balance').innerHTML=fmt(data.balance)+' <span>BP</span>';$('earned').textContent=fmt(data.earned)+' BP';$('refBonus').textContent=fmt(data.refBonus)+' BP';$('refReward').textContent=fmt(data.refBonus)+' BP';$('walletBalance').innerHTML=fmt(data.balance)+' <span>BP</span>';
-const active=!!data.miningStartedAt;$('mineBtn').disabled=active;$('mineBtn').textContent=active?'MINING ACTIVE':'START MINING';
-if(active){let rem=THREE_HOURS-((Date.now()-data.miningStartedAt)%THREE_HOURS);let h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);$('mineStatus').textContent='Mining active · Next +1 BP in '+h+'h '+m+'m '+s+'s.'}else $('mineStatus').textContent='Start mining once. Earn +1 BP automatically every 3 hours.';
+// Manual mining only: no background accrual. One button press earns 1 BP,
+// then the button stays locked for 3 hours.
+function render(){ $('balance').innerHTML=fmt(data.balance)+' <span>BP</span>';$('earned').textContent=fmt(data.earned)+' BP';$('refBonus').textContent=fmt(data.refBonus)+' BP';$('refReward').textContent=fmt(data.refBonus)+' BP';$('walletBalance').innerHTML=fmt(data.balance)+' <span>BP</span>';
+const elapsed=Date.now()-Number(data.lastMiningClaim||0);const cooling=!!data.lastMiningClaim&&elapsed<THREE_HOURS;$('mineBtn').disabled=cooling;$('mineBtn').textContent=cooling?'MINING COOLDOWN':'START MINING';
+if(cooling){let rem=THREE_HOURS-elapsed;let h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);$('mineStatus').textContent='Next mining available in '+h+'h '+m+'m '+s+'s. Come back and press START MINING.'}else $('mineStatus').textContent='Press START MINING to claim +1 BP. You can mine once every 3 hours.';
 let can=!data.lastDaily||Date.now()-data.lastDaily>=DAY;$('dailyBtn').disabled=!can;$('dailyBtn').textContent=can?'CLAIM +0.1':'CLAIMED';$('dailyStatus').textContent=can?'Your +0.1 BP daily reward is ready.':'Next daily reward in '+Math.ceil((DAY-(Date.now()-data.lastDaily))/3600000)+' hour(s).';
 $('refCount').textContent=String(data.referrals||0);renderTransactions();save()}
 function renderTransactions(){let box=$('transactions');if(!data.transactions.length){box.textContent='No transactions yet.';return}box.innerHTML=data.transactions.map(t=>'<div class="detail"><span>'+escapeHtml(t.label)+' · '+new Date(t.at).toLocaleString()+'</span><b>+'+fmt(t.amount)+' BP</b></div>').join('')}
@@ -122,14 +126,17 @@ document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{
   showPage(page);
 }));
 $('mineBtn').addEventListener('click',async()=>{
-  if(data.miningStartedAt || $('mineBtn').disabled)return;
+  const elapsed=Date.now()-Number(data.lastMiningClaim||0);
+  if((data.lastMiningClaim && elapsed<THREE_HOURS) || $('mineBtn').disabled)return;
   $('mineBtn').disabled=true;
-  $('mineBtn').textContent='LOADING AD…';
+  $('mineBtn').textContent='LOADING…';
   await requestActionAd('start_mining');
-  data.miningStartedAt=Date.now();
+  // Credit happens only after the user presses the button.
+  data.lastMiningClaim=Date.now();
+  data.miningStartedAt=0;
   data.miningCredited=0;
-  save();
-  render();
+  credit(1,'Manual mining claim');
+  $('mineStatus').textContent='Success! +1 BP added. Come back after 3 hours to mine again.';
 });
 $('dailyBtn').addEventListener('click',()=>{if(data.lastDaily&&Date.now()-data.lastDaily<DAY)return;data.lastDaily=Date.now();credit(.1,'Daily check-in');toast($('dailyStatus'),'Claimed +0.1 BP successfully.')});
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
