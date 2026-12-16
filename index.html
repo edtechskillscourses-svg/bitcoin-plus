@@ -100,7 +100,7 @@ function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()
 function credit(amount,label){data.balance=Number((data.balance+amount).toFixed(2));data.earned=Number((data.earned+amount).toFixed(2));log(label,amount);save();render()}
 // Manual mining only: no background accrual. One button press earns 1 BP,
 // then the button stays locked for 3 hours.
-function render(){ const totalBalance=Number(data.balance||0)+Number(data.serverReferralPoints||0); $('balance').innerHTML=fmt(totalBalance)+' <span>BP</span>';$('earned').textContent=fmt(Number(data.earned||0)+Number(data.serverReferralPoints||0))+' BP';$('refBonus').textContent=fmt(data.serverReferralPoints||data.refBonus||0)+' BP';$('refReward').textContent=fmt(data.serverReferralPoints||data.refBonus||0)+' BP';$('walletBalance').innerHTML=fmt(totalBalance)+' <span>BP</span>'; 
+function render(){ const totalBalance=Number(data.balance||0)+Number(data.serverReferralPoints||0); $('balance').innerHTML=fmt(totalBalance)+' <span>BP</span>';$('earned').textContent=fmt(Number(data.earned||0)+Number(data.serverReferralPoints||0))+' BP';$('refBonus').textContent=fmt(data.refBonus||0)+' BP';$('refReward').textContent=fmt(data.refBonus||0)+' BP';$('walletBalance').innerHTML=fmt(totalBalance)+' <span>BP</span>'; 
 const elapsed=Date.now()-Number(data.lastMiningClaim||0);const cooling=!!data.lastMiningClaim&&elapsed<THREE_HOURS;$('mineBtn').disabled=cooling;$('mineBtn').textContent=cooling?'MINING COOLDOWN':'START MINING';
 if(cooling){let rem=THREE_HOURS-elapsed;let h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);$('mineStatus').textContent='Next mining available in '+h+'h '+m+'m '+s+'s. Come back and press START MINING.'}else $('mineStatus').textContent='Press START MINING to claim +1 BP. You can mine once every 3 hours.';
 let can=!data.lastDaily||Date.now()-data.lastDaily>=DAY;$('dailyBtn').disabled=!can;$('dailyBtn').textContent=can?'CLAIM +0.1':'CLAIMED';$('dailyStatus').textContent=can?'Your +0.1 BP daily reward is ready.':'Next daily reward in '+Math.ceil((DAY-(Date.now()-data.lastDaily))/3600000)+' hour(s).';
@@ -174,7 +174,7 @@ async function syncAccountWithBackend(email,country){
   if(!response.ok || !result.success) throw new Error(result.error||'Account connection failed. Please try again.');
   const p=result.profile;
   data.serverReferralPoints=Number(p.points||0);
-  data.refBonus=Number(p.points||0);
+  data.refBonus=Number(result.referralRewards||0);
   data.referrals=Number(result.referralCount||0);
   save();
   return p;
