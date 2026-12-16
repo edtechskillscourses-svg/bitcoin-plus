@@ -42,12 +42,12 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 <section class="page" id="page-profile">
-<div class="card" id="signupCard"><h2>👤 Create your account</h2><p class="muted">Enter your details to create your Bitcoin Plus profile. If someone invited you, enter their referral code.</p><form id="signupForm"><label class="field"><span>Full name</span><input id="signupName" type="text" maxlength="70" autocomplete="name" required placeholder="Enter your name"></label><label class="field"><span>Email address</span><input id="signupEmail" type="email" maxlength="120" autocomplete="email" required placeholder="name@example.com"></label><label class="field"><span>Country</span><input id="signupCountry" type="text" maxlength="60" autocomplete="country-name" required placeholder="Enter your country"></label><label class="field"><span>Referral code (optional)</span><input id="signupRef" type="text" maxlength="24" autocapitalize="characters" placeholder="Enter inviter's code"></label><button class="primary" type="submit">CREATE ACCOUNT</button></form><div class="status" id="signupStatus">Demo account: details are saved only in this browser on this device. Secure multi-user signup needs a backend.</div></div>
+<div class="card" id="signupCard"><h2>👤 Create your account</h2><p class="muted">Enter your details to create your Bitcoin Plus profile. If someone invited you, enter their referral code.</p><form id="signupForm"><label class="field"><span>Full name</span><input id="signupName" type="text" maxlength="70" autocomplete="name" required placeholder="Enter your name"></label><label class="field"><span>Email address</span><input id="signupEmail" type="email" maxlength="120" autocomplete="email" required placeholder="name@example.com"></label><label class="field"><span>Country</span><input id="signupCountry" type="text" maxlength="60" autocomplete="country-name" required placeholder="Enter your country"></label><label class="field"><span>Referral code (optional)</span><input id="signupRef" type="text" maxlength="24" autocapitalize="characters" placeholder="Enter inviter's code"></label><button class="primary" type="submit">CREATE ACCOUNT</button></form><div class="status" id="signupStatus">Your account will be verified through Telegram and saved securely on the Bitcoin Plus server.</div></div>
 <div class="card hidden" id="profileCard"><h2>👤 My Profile</h2><div class="avatar">₿</div><div class="detail"><span>Name</span><b id="profileName">—</b></div><div class="detail"><span>Email</span><b id="profileEmail">—</b></div><div class="detail"><span>Country</span><b id="profileCountry">—</b></div><div class="detail"><span>My referral code</span><b id="profileCode">—</b></div><button class="secondary" id="profileCopyCode" type="button" style="width:100%;margin-top:9px">COPY MY REFERRAL CODE</button><label class="field"><span>My invitation link</span><input class="copyinput" id="profileLink" readonly placeholder="Your link will appear here"></label><button class="primary" id="profileShareLink" type="button">SHARE MY INVITE LINK</button><button class="secondary" id="editProfile" type="button" style="width:100%;margin-top:12px">EDIT PROFILE</button></div>
 </section>
 
 <section class="page" id="page-referrals">
-<div class="card"><h2>👥 Referral Dashboard</h2><div class="stats"><div class="stat"><small>YOUR REFERRAL COUNT</small><strong id="refCount">0</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refReward">0 BP</strong></div></div><p class="muted">Your personal referral code and link. Friends can join through the link or enter your code during signup.</p><label class="field"><span>Your referral code</span><input class="copyinput" id="myRefCode" readonly placeholder="Sign up to generate your code"></label><label class="field"><span>Your invitation link</span><input class="copyinput" id="refLink" readonly placeholder="Your link will appear after signup"></label><button class="primary" id="shareInvite">SHARE INVITE LINK</button><button class="secondary" id="copyRefCode" style="width:100%;margin-top:9px">COPY REFERRAL CODE</button><div class="detail"><span>Referral attribution</span><b>Backend needed for real multi-user tracking</b></div><p class="muted">Your referral code is generated on this device. For reliable referral counts across different users and phones, connect a database/backend.</p></div>
+<div class="card"><h2>👥 Referral Dashboard</h2><div class="stats"><div class="stat"><small>YOUR REFERRAL COUNT</small><strong id="refCount">0</strong></div><div class="stat"><small>REFERRAL REWARDS</small><strong id="refReward">0 BP</strong></div></div><p class="muted">Your personal referral code and link. Friends can join through the link or enter your code during signup.</p><label class="field"><span>Your referral code</span><input class="copyinput" id="myRefCode" readonly placeholder="Sign up to generate your code"></label><label class="field"><span>Your invitation link</span><input class="copyinput" id="refLink" readonly placeholder="Your link will appear after signup"></label><button class="primary" id="shareInvite">SHARE INVITE LINK</button><button class="secondary" id="copyRefCode" style="width:100%;margin-top:9px">COPY REFERRAL CODE</button><div class="detail"><span>Referral attribution</span><b>Server-connected referral tracking</b></div><p class="muted">Successful new signups are recorded on the Bitcoin Plus server. The inviter receives 5 BP once per eligible signup.</p></div>
 </section>
 
 <section class="page" id="page-games">
@@ -63,7 +63,7 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}.row{display
 </section>
 
 
-<footer>Bitcoin Plus points are app points. Mining and rewards are calculated in this browser and stored on this device. Signup is required before app features unlock. This demo stores profile and points on this device only. Secure multi-user accounts, referral tracking, advertising rewards and withdrawals require server-side integrations. No KYC or personal profile details are requested in this version.</footer>
+<footer>Bitcoin Plus points are app points. Referral signup and referral rewards are server-connected. Mining, daily check-in and game rewards are still stored on this device. Withdrawals are not enabled.</footer>
 </main>
 
 <div class="modal hidden" id="adModal"><div class="modalbox"><div class="center"><span class="adlabel">ADVERTISEMENT</span><h3 id="adHeading" style="margin-top:14px">Ad before game</h3></div><div class="adslot" id="adMessage">Press SHOW AD & CONTINUE to start the ad.</div><p class="muted center">An ad is not guaranteed on every request. Availability depends on your Monetag zone and inventory.</p><button class="primary" id="continueAd">CONTINUE TO GAME</button><button class="secondary" id="cancelAd" style="width:100%;margin-top:9px">CANCEL</button></div></div>
@@ -77,13 +77,17 @@ const $=id=>document.getElementById(id);
 // APP_SHORT_NAME: leave blank for a configured Main Mini App; otherwise enter the Mini App short name from BotFather.
 const BOT_USERNAME='BitcoinPlusMiningBot';
 const APP_SHORT_NAME='BitcoinPlus';
+ // Bitcoin Plus Supabase backend (public publishable key; never put service-role keys here).
+ const SUPABASE_URL='https://yejndqiropzyqwoywojw.supabase.co';
+ const SUPABASE_ANON_KEY='sb_publishable_48esSWzZl2tej-6qivCWjw_giQAVSqc';
+ const AUTH_FUNCTION_URL=SUPABASE_URL+'/functions/v1/smooth-action';
 const HOUR=60*60*1000, THREE_HOURS=3*HOUR, DAY=24*HOUR, KEY='bp_app_v1', PROFILE_KEY='bp_profile_v1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#07111f');tg.setBackgroundColor('#07111f')}catch(e){}}
 // No app-wide automatic ads: ads are requested only by specific user actions.
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 const old=(()=>{try{return JSON.parse(localStorage.getItem('bp_demo')||'{}')}catch(e){return {}}})();
-let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,lastMiningClaim:0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[]},load());
+let data=Object.assign({balance:Number(old.balance)||0,earned:Number(old.earned)||0,refBonus:Number(old.refBonus)||0,lastMiningClaim:0,miningStartedAt:0,miningCredited:0,lastDaily:0,createdAt:Date.now(),transactions:[],serverReferralPoints:0},load());
 if(!Array.isArray(data.transactions))data.transactions=[];
 // Disable legacy automatic-mining state from older versions; do not grant offline rewards.
 data.miningStartedAt=0;data.miningCredited=0;
@@ -96,7 +100,7 @@ function log(label,amount){data.transactions.unshift({label,amount,at:Date.now()
 function credit(amount,label){data.balance=Number((data.balance+amount).toFixed(2));data.earned=Number((data.earned+amount).toFixed(2));log(label,amount);save();render()}
 // Manual mining only: no background accrual. One button press earns 1 BP,
 // then the button stays locked for 3 hours.
-function render(){ $('balance').innerHTML=fmt(data.balance)+' <span>BP</span>';$('earned').textContent=fmt(data.earned)+' BP';$('refBonus').textContent=fmt(data.refBonus)+' BP';$('refReward').textContent=fmt(data.refBonus)+' BP';$('walletBalance').innerHTML=fmt(data.balance)+' <span>BP</span>';
+function render(){ const totalBalance=Number(data.balance||0)+Number(data.serverReferralPoints||0); $('balance').innerHTML=fmt(totalBalance)+' <span>BP</span>';$('earned').textContent=fmt(Number(data.earned||0)+Number(data.serverReferralPoints||0))+' BP';$('refBonus').textContent=fmt(data.serverReferralPoints||data.refBonus||0)+' BP';$('refReward').textContent=fmt(data.serverReferralPoints||data.refBonus||0)+' BP';$('walletBalance').innerHTML=fmt(totalBalance)+' <span>BP</span>'; 
 const elapsed=Date.now()-Number(data.lastMiningClaim||0);const cooling=!!data.lastMiningClaim&&elapsed<THREE_HOURS;$('mineBtn').disabled=cooling;$('mineBtn').textContent=cooling?'MINING COOLDOWN':'START MINING';
 if(cooling){let rem=THREE_HOURS-elapsed;let h=Math.floor(rem/HOUR),m=Math.floor(rem%HOUR/60000),s=Math.floor(rem%60000/1000);$('mineStatus').textContent='Next mining available in '+h+'h '+m+'m '+s+'s. Come back and press START MINING.'}else $('mineStatus').textContent='Press START MINING to claim +1 BP. You can mine once every 3 hours.';
 let can=!data.lastDaily||Date.now()-data.lastDaily>=DAY;$('dailyBtn').disabled=!can;$('dailyBtn').textContent=can?'CLAIM +0.1':'CLAIMED';$('dailyStatus').textContent=can?'Your +0.1 BP daily reward is ready.':'Next daily reward in '+Math.ceil((DAY-(Date.now()-data.lastDaily))/3600000)+' hour(s).';
@@ -159,10 +163,43 @@ function refreshProfile(){
   if(profile){const link=makeReferralLink();$('profileName').textContent=profile.name;$('profileEmail').textContent=profile.email;$('profileCountry').textContent=profile.country||'Not provided';$('profileCode').textContent=profile.referralCode;$('profileLink').value=link||'Telegram Mini App invitation link.';$('myRefCode').value=profile.referralCode;$('refLink').value=link||'Telegram Mini App invitation link.';}
   else{$('myRefCode').value='';$('refLink').value='';$('profileLink').value='';}
 }
-$('signupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country||!$('signupEmail').checkValidity()){$('signupStatus').textContent='Please enter your full name, a valid email address and country.';return;}if(ref&&!/^BP[A-Z0-9]{4,12}$/.test(ref)){$('signupStatus').textContent='Referral code format looks invalid. Check the code and try again.';return;}profile={name,email,country,referralCode:makeCode(),referredBy:ref||null,createdAt:Date.now(),telegramUserId:uid||null};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));refreshProfile();applySignupGate();$('signupStatus').textContent='Signup complete on this device. Welcome to Bitcoin Plus!';showPage('home');});
+async function syncAccountWithBackend(email,country){
+  if(!tg || !tg.initData){throw new Error('Please open Bitcoin Plus inside Telegram and try again.');}
+  const response=await fetch(AUTH_FUNCTION_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
+    body:JSON.stringify({initData:tg.initData,email,country,referralCode:$('signupRef').value.trim().toUpperCase()})
+  });
+  let result={}; try{result=await response.json()}catch(e){}
+  if(!response.ok || !result.success) throw new Error(result.error||'Account connection failed. Please try again.');
+  const p=result.profile;
+  data.serverReferralPoints=Number(p.points||0);
+  data.refBonus=Number(p.points||0);
+  data.referrals=Number(result.referralCount||0);
+  save();
+  return p;
+}
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country||!$('signupEmail').checkValidity()){$('signupStatus').textContent='Please enter your full name, a valid email address and country.';return;}if(ref&&!/^BP[A-Z0-9]{4,12}$/.test(ref)){$('signupStatus').textContent='Referral code format looks invalid. Check the code and try again.';return;}
+  const submitButton=$('signupForm').querySelector('button[type="submit"]');submitButton.disabled=true;submitButton.textContent='CONNECTING…';$('signupStatus').textContent='Verifying your Telegram account and saving your profile…';
+  try{
+    const serverProfile=await syncAccountWithBackend(email,country);
+    profile={name:name,email:serverProfile.email||email,country:serverProfile.country||country,referralCode:serverProfile.referral_code,referredBy:serverProfile.referred_by||null,createdAt:Date.now(),telegramUserId:serverProfile.telegram_id};
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));refreshProfile();applySignupGate();render();$('signupStatus').textContent='Account created and connected successfully. Welcome to Bitcoin Plus!';showPage('home');
+  }catch(err){$('signupStatus').textContent=err.message||'Signup failed. Please try again.';}
+  finally{submitButton.disabled=false;submitButton.textContent='CREATE ACCOUNT';}
+});
 $('editProfile').addEventListener('click',()=>{if(!profile)return;$('signupName').value=profile.name;$('signupEmail').value=profile.email;$('signupCountry').value=profile.country||'';$('signupRef').value=profile.referredBy||'';profile=null;localStorage.removeItem(PROFILE_KEY);refreshProfile();applySignupGate();showPage('profile')});
 refreshProfile();
 applySignupGate();
+// Refresh server-authoritative referral balance/count for returning Telegram users.
+if(profile && tg && tg.initData){
+  syncAccountWithBackend(profile.email||'',profile.country||'').then(serverProfile=>{
+    profile.referralCode=serverProfile.referral_code||profile.referralCode;
+    profile.telegramUserId=serverProfile.telegram_id;
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+    refreshProfile();render();
+  }).catch(err=>console.warn('Bitcoin Plus account sync:',err.message));
+}
 if(!profile){showPage('profile');$('signupStatus').textContent=incomingReferral?'Welcome! Complete signup to join with referral code '+incomingReferral+'.':'Create your account to unlock Bitcoin Plus.';}
 $('shareInvite').addEventListener('click',async()=>{const link=makeReferralLink();if(!profile){alert('Please sign up first to create your personal referral link.');showPage('profile');return;}if(!link){alert('Your Telegram referral code is '+profile.referralCode);return;}const shareData={title:'Join Bitcoin Plus',text:'Join me on Bitcoin Plus! Use my referral code '+profile.referralCode,url:link};if(navigator.share){try{await navigator.share(shareData);return}catch(e){if(e&&e.name==='AbortError')return}}const ok=await copyText(link,$('refLink'));alert(ok?'Invitation link copied. Share it anywhere.':'Select and copy the invitation link.')});
 $('copyRefCode').addEventListener('click',async()=>{if(!profile){alert('Please sign up first.');showPage('profile');return;}try{await navigator.clipboard.writeText(profile.referralCode);alert('Referral code copied: '+profile.referralCode)}catch(e){$('myRefCode').select();document.execCommand('copy');alert('Referral code selected.')}});
