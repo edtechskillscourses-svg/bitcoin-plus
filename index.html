@@ -179,7 +179,7 @@ async function syncAccountWithBackend(email,country){
   save();
   return p;
 }
-$('signupForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country||!$('signupEmail').checkValidity()){$('signupStatus').textContent='Please enter your full name, a valid email address and country.';return;}if(ref&&!/^BP[A-Z0-9]{4,12}$/.test(ref)){$('signupStatus').textContent='Referral code format looks invalid. Check the code and try again.';return;}
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signupName').value.trim(),email=$('signupEmail').value.trim().toLowerCase(),country=$('signupCountry').value.trim(),ref=$('signupRef').value.trim().toUpperCase();if(!name||!email||!country||!$('signupEmail').checkValidity()){$('signupStatus').textContent='Please enter your full name, a valid email address and country.';return;}if(ref&&!/^[A-Z0-9]{6,24}$/.test(ref)){$('signupStatus').textContent='Referral code must contain 6–24 letters or numbers. Check the code and try again.';return;}
   const submitButton=$('signupForm').querySelector('button[type="submit"]');submitButton.disabled=true;submitButton.textContent='CONNECTING…';$('signupStatus').textContent='Verifying your Telegram account and saving your profile…';
   try{
     const serverProfile=await syncAccountWithBackend(email,country);
